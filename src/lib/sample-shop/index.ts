@@ -14,11 +14,6 @@ const photo = (name: string, width: number, height: number) => ({
   width,
   height,
 });
-/** 목록에서 쓰는 작은 파일(`-s`)이 함께 있는 사진. */
-const withThumb = (name: string, width: number, height: number) => ({
-  ...photo(name, width, height),
-  thumb: `/rosytone/${name}-s.webp`,
-});
 const number = (index: number) => String(index).padStart(2, "0");
 const swatch = (id: string, index: number) =>
   photo(`${id}-${number(index)}-swatch`, 320, 320);
@@ -40,7 +35,7 @@ const legal = [
 
 const products: ProductView[] = items.map((item) => {
   const worn = item.shades.map((_, i) =>
-    withThumb(`${item.id}-${number(i + 1)}`, 1080, 1350),
+    photo(`${item.id}-${number(i + 1)}`, 960, 1200),
   );
   const names = item.shades.map(([name], i) => `${number(i + 1)} ${name}`);
   const [amount, texture, finish] = item.spec;
@@ -52,7 +47,7 @@ const products: ProductView[] = items.map((item) => {
     categoryId: item.group,
     status: "active",
     statusLabel: "판매 중",
-    images: [...worn, withThumb(`${item.id}-cut`, 1000, 1000)],
+    images: [...worn, photo(`${item.id}-cut`, 1000, 1000)],
     detail: {
       facts: [
         { name: "용량", value: amount },
@@ -73,7 +68,7 @@ const products: ProductView[] = items.map((item) => {
           text: item.texture[1],
         },
         {
-          image: withThumb(`${item.id}-cut`, 1000, 1000),
+          image: photo(`${item.id}-cut`, 1000, 1000),
           title: item.pack[0],
           text: item.pack[1],
         },
