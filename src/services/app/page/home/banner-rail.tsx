@@ -1,82 +1,118 @@
 "use client";
-
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@comwit/ui/icons";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/lib/components/ui/button";
 import { storefrontText as text } from "@/lib/ui-text";
 import type { StorefrontView } from "@/lib/storefront";
 
-export function BannerRail({
-  banners,
-}: {
-  banners: StorefrontView["banners"];
-}) {
+type Banner = StorefrontView["banners"][number];
+
+export function BannerRail({ banners }: { banners: Banner[] }) {
   const rail = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const current = Math.min(index, banners.length - 1);
-  function step(direction: number) {
+  const count = banners.length;
+  const current = Math.min(index, count - 1);
+  function show(next: number) {
     const el = rail.current;
-    if (!el?.clientWidth) return;
-    const next = (current + direction + banners.length) % banners.length;
+    if (!el) return;
     el.scrollTo({
-      left: next * el.clientWidth,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      left: ((next + count) % count) * el.clientWidth,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
     });
   }
   return (
-    <section aria-label={text.banners} className="relative">
+    <section className="rt-hero" aria-label={text.banners}>
       <div
-        className="shop-banners"
         ref={rail}
-        onScroll={(event) => {
-          const el = event.currentTarget;
+        onScroll={({ currentTarget: el }) => {
           if (el.clientWidth)
-            setIndex(Math.max(0, Math.round(el.scrollLeft / el.clientWidth)));
+            setIndex(Math.round(el.scrollLeft / el.clientWidth));
         }}
       >
         {banners.map((banner, i) => (
-          <Link
-            key={banner.image.url + i}
-            href={banner.href}
-            className="shop-banner"
-          >
-            <img
-              src={banner.image.url}
-              width={banner.image.width}
-              height={banner.image.height}
-              alt={banner.alt}
-              loading={i === 0 ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "high" : "auto"}
-            />
-          </Link>
+          <Slide key={banner.image.url + i} banner={banner} first={i === 0} />
         ))}
       </div>
-      {banners.length > 1 && (
-        <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-background/95 text-foreground shadow-sm">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={text.previousBanner}
-            onClick={() => step(-1)}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <span aria-live="polite" className="text-caption tabular-nums">
-            {current + 1} / {banners.length}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={text.nextBanner}
-            onClick={() => step(1)}
-          >
-            <ChevronRightIcon />
-          </Button>
-        </div>
+      {count > 1 && (
+        <>
+          <div className="rt-hero-count">
+            <Button
+              variant="plain"
+              size="none"
+              className="rt-desktop"
+              aria-label={text.previousBanner}
+              onClick={() => show(current - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <span aria-live="polite">
+              {current + 1} / {count}
+            </span>
+            <Button
+              variant="plain"
+              size="none"
+              className="rt-desktop"
+              aria-label={text.nextBanner}
+              onClick={() => show(current + 1)}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
+          <div className="rt-hero-dots">
+            {banners.map((banner, i) => (
+              <Button
+                key={banner.image.url + i}
+                variant="plain"
+                size="none"
+                aria-label={`${i + 1}번째 배너`}
+                aria-pressed={i === current}
+                onClick={() => show(i)}
+              >
+                <i />
+              </Button>
+            ))}
+          </div>
+        </>
       )}
     </section>
+  );
+}
+
+/** 문구가 없는 배너는 사진 전체가 링크다. */
+function Slide({ banner, first }: { banner: Banner; first: boolean }) {
+  const { image, circle } = banner;
+  return (
+    <Link href={banner.href} aria-label={banner.title ? undefined : banner.alt}>
+      <img
+        src={image.url}
+        width={image.width}
+        height={image.height}
+        alt={banner.alt}
+        loading={first ? "eager" : "lazy"}
+        fetchPriority={first ? "high" : "auto"}
+      />
+      {circle && (
+        <img
+          className="rt-hero-circle"
+          src={circle.url}
+          width={circle.width}
+          height={circle.height}
+          alt=""
+        />
+      )}
+      {banner.title && (
+        <div className="rt-hero-copy" data-dark={banner.darkText || undefined}>
+          <h2>{banner.title}</h2>
+          {banner.text && <p>{banner.text}</p>}
+          <span>
+            {banner.action || "보러 가기"}
+            <ArrowRight />
+          </span>
+        </div>
+      )}
+    </Link>
   );
 }

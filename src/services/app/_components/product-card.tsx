@@ -1,44 +1,137 @@
 "use client";
-
 import Link from "next/link";
-import type { ProductView } from "@/lib/commerce";
+import { useState } from "react";
+import { Heart, ShoppingCart } from "lucide-react";
+import { Button } from "@/lib/components/ui/button";
 import { Skeleton } from "@/lib/components/ui/skeleton";
+import { shopText as t } from "@/lib/ui-text";
+import {
+  inStock,
+  shadeHref,
+  shadePhoto,
+  useShop,
+} from "@/services/app/state/shop";
+import type { ColorFamily, ProductView } from "@/lib/commerce";
+import { Swatch } from "./swatch";
 
-/**
- * 상품 카드 최소 골격(목록·홈 공용). 파생 프로젝트가 브랜드에 맞게 고친다.
- * 정식 상세 주소로 가는 평범한 `<Link>` 다 — 클릭 액션이 없다. 상세는 detail 모델의 `seed` 가 list 캐시에서 이 항목을 찾아
- * 바로 그린다(state.ai.md → Detail seed).
- */
-export function ProductCard({ product }: { product: ProductView }) {
-  const image = product.images[0];
+export function SaveButton({ id, name }: { id: string; name: string }) {
+  const { likes, toggle } = useShop();
+  const liked = likes.includes(id);
   return (
-    <Link href={`/products/${product.id}`} className="block">
-      <div className="aspect-[3/4] w-full overflow-hidden rounded-card bg-muted">
-        {image ? (
-          <img
-            src={image.thumb ?? image.url}
-            width={image.width}
-            height={image.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover"
-          />
-        ) : null}
-      </div>
-      <p className="mt-3 line-clamp-2 text-body">{product.name}</p>
-      <p className="mt-1 text-label">{product.priceLabel}</p>
-    </Link>
+    <Button
+      variant="plain"
+      size="none"
+      className="rt-save"
+      aria-pressed={liked}
+      aria-label={`${name} ${liked ? t.unlike : t.like}`}
+      onClick={() => toggle(id)}
+    >
+      <span>
+        <Heart fill={liked ? "currentColor" : "none"} />
+      </span>
+    </Button>
+  );
+}
+
+/** 정식 상세 주소로 가는 평범한 링크. 상세는 이 항목을 목록 캐시에서 찾아 바로 그린다(state.ai.md → Detail seed). */
+export function ProductCard({
+  product,
+  family,
+  lead,
+}: {
+  product: ProductView;
+  /** 목록에서 고른 색 계열. 그 색으로 바른 사진을 먼저 보여 준다. */
+  family?: ColorFamily;
+  /** 진열의 첫 상품을 크게 보여 준다. */
+  lead?: boolean;
+}) {
+  const { shades } = product.detail;
+  const [picked, setPicked] = useState<string>();
+  const shade =
+    shades.find((item) => item.name === picked) ??
+    shades.find((item) => family && item.family === family) ??
+    shades[0];
+  const image = shadePhoto(product, shade);
+  const href = shadeHref(product.id, shade?.name);
+  return (
+    <article className="rt-card" data-lead={lead || undefined}>
+      <Link href={href}>
+        <div className="rt-photo">
+          {image && (
+            <img
+              src={lead ? image.url : (image.thumb ?? image.url)}
+              alt=""
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          {shade && <Swatch shade={shade} />}
+          {!inStock(product) && <em>{t.soldOut}</em>}
+        </div>
+        <h3>{product.name}</h3>
+        <strong>{product.priceLabel}</strong>
+      </Link>
+      {shades.length > 1 && (
+        <div className="rt-dots" role="group" aria-label="호수 미리 보기">
+          {shades.map((item) => (
+            <Button
+              key={item.name}
+              variant="plain"
+              size="none"
+              aria-label={item.name}
+              aria-pressed={item === shade}
+              onClick={() => setPicked(item.name)}
+            >
+              <i style={{ background: item.hex }} />
+            </Button>
+          ))}
+        </div>
+      )}
+      <SaveButton id={product.id} name={product.name} />
+      <Link
+        className="rt-quick"
+        aria-label={product.name + " 호수 고르기"}
+        href={href + (shade ? "&" : "?") + "options=1"}
+      >
+        <ShoppingCart />
+      </Link>
+    </article>
+  );
+}
+
+export function ProductGrid({
+  products,
+  family,
+  busy,
+}: {
+  products: ProductView[];
+  family?: ColorFamily;
+  busy?: boolean;
+}) {
+  return (
+    <ul className="rt-grid" aria-busy={busy}>
+      {products.map((product) => (
+        <li key={product.id}>
+          <ProductCard product={product} family={family} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 /** ProductCard 와 같은 자리·크기의 뼈대. 목록·홈 Suspense fallback 이 쓴다. */
-export function ProductCardBones() {
+export function ProductGridBones({ count = 8 }: { count?: number }) {
   return (
-    <div aria-hidden>
-      <Skeleton className="aspect-[3/4] w-full rounded-card" />
-      <Skeleton className="mt-3 h-5 w-3/4" />
-      <Skeleton className="mt-1 h-5 w-16" />
-    </div>
+    <ul className="rt-grid" aria-busy="true">
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index} aria-hidden>
+          <Skeleton className="aspect-square w-full rounded-[18px]" />
+          <Skeleton className="mt-3 h-5 w-3/4" />
+          <Skeleton className="mt-1 h-5 w-1/3" />
+        </li>
+      ))}
+    </ul>
   );
 }

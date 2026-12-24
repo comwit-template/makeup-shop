@@ -134,6 +134,8 @@ function ExpandChromeOnRouteChange() {
 type TabShellProps = {
   /** Group chrome above the tab pages, such as an install banner. Stays through tab → tab and leaves with the group. */
   top?: React.ReactNode;
+  /** Mobile bottom bar. Defaults to a TabBar of the AppShell tabs. */
+  bottom?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 };
@@ -152,7 +154,7 @@ type TabShellProps = {
  * sit in a positioned wrapper, because an exiting page is placed at the top of its nearest positioned ancestor
  * and would otherwise land over the top content.
  */
-function TabShell({ top, className, children }: TabShellProps) {
+function TabShell({ top, bottom, className, children }: TabShellProps) {
   const { tabs } = React.useContext(AppShellContext);
   const { isMobile } = useMobile();
   return (
@@ -172,7 +174,8 @@ function TabShell({ top, className, children }: TabShellProps) {
       ) : (
         children
       )}
-      {isMobile && <TabBar tabs={tabs} className="mt-auto" />}
+      {isMobile &&
+        (bottom ?? <TabBar tabs={tabs} className="mt-auto" />)}
     </AppGroupLayout>
   );
 }

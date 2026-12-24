@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 /**
  * 첫 요청 전에 보이는 플레이스홀더 홈.
@@ -33,7 +33,7 @@ const CAPABILITIES: { title: string; say: string; desc: string }[] = [
     say: "리팩토링 해주세요",
     desc: "쌓인 코드를 규칙에 맞게 정리합니다. 화면은 그대로예요.",
   },
-]
+];
 
 export default function VibeCodingUserGuide() {
   return (
@@ -56,7 +56,9 @@ export default function VibeCodingUserGuide() {
               {c.title}
             </dt>
             <dd className="flex flex-col gap-1">
-              <p className="text-body-sm text-foreground">&ldquo;{c.say}&rdquo;</p>
+              <p className="text-body-sm text-foreground">
+                &ldquo;{c.say}&rdquo;
+              </p>
               <p className="text-body-sm text-soft-foreground">{c.desc}</p>
             </dd>
           </div>
@@ -81,7 +83,7 @@ export default function VibeCodingUserGuide() {
         </p>
       </footer>
     </main>
-  )
+  );
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
@@ -89,5 +91,5 @@ function Kbd({ children }: { children: React.ReactNode }) {
     <kbd className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-caption text-foreground">
       {children}
     </kbd>
-  )
+  );
 }

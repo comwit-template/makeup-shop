@@ -1,7 +1,7 @@
-import { resolveActions } from '@/lib/utils'
+import { resolveActions } from "@/lib/utils";
 
-export * from './types'
+export * from "./types";
 
-import { getMe } from './actions/get-me'
+import { getMe } from "./actions/get-me";
 
-export const user = resolveActions({ getMe })
+export const user = resolveActions({ getMe });

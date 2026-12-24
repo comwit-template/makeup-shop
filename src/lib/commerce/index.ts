@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emptyProductDetail, productDetailSchema } from "./product-detail";
 
 export const entityId = z.string().uuid();
 export const requestKey = z
@@ -35,6 +36,7 @@ export const productSchema = z
     description: z.string().max(10000).default(""),
     status: z.enum(["draft", "active", "archived"]),
     images: z.array(imageSchema).max(10).default([]),
+    detail: productDetailSchema.default(emptyProductDetail),
     skus: z
       .array(
         z.object({
@@ -207,11 +209,20 @@ export {
   formatOptions,
   formatOrderNumber,
 } from "./format";
-export const emptyPage = <T,>() => ({
+export const emptyPage = <T>() => ({
   items: [] as T[],
   total: 0,
   page: 1,
   limit: 20,
   totalPages: 0,
 });
+export {
+  colorFamilies,
+  detailImages,
+  emptyProductDetail,
+  productDetailSchema,
+  type ColorFamily,
+  type ProductDetail,
+  type Shade,
+} from "./product-detail";
 export type * from "./types";

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { TabShell } from "@/lib/components/ui/app-shell";
+import { ShopTabBar } from "@/services/app/page/layout/shop-tab-bar";
 import { ShopHeader } from "@/services/app/page/layout/shop-header";
 import { PwaInstallBanner } from "@/services/app/page/layout/pwa-install-banner";
 
@@ -27,6 +28,7 @@ export default function TopLevelLayout({ children }: { children: ReactNode }) {
           <ShopHeader />
         </>
       }
+      bottom={<ShopTabBar />}
     >
       {children}
     </TabShell>

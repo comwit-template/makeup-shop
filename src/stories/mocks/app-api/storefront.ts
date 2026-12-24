@@ -15,5 +15,13 @@ export const storefront = {
         ),
       }))
       .filter((section) => section.products.length > 0),
+    looks: db.storefront.looks.map(({ title, image, productIds, shades }) => ({
+      title,
+      image,
+      shades,
+      products: db.products.filter(
+        (item) => productIds.includes(item.id) && item.status === "active",
+      ),
+    })),
   })),
 } satisfies StorefrontAPI;

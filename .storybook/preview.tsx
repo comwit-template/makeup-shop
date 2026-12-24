@@ -49,7 +49,7 @@ const preview: Preview = {
         <OverlayProvider>
           <div className="min-h-dvh bg-background text-foreground">
             {context.title.startsWith("쇼핑몰") ? (
-              <AppShell tabs={APP_TABS}>
+              <AppShell className="rt-shop" tabs={APP_TABS}>
                 <Story />
               </AppShell>
             ) : (

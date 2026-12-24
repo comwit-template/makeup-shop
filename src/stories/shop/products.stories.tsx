@@ -1,11 +1,10 @@
 /* oxlint-disable custom/kebab-case-filename -- Storybook CSF convention. */
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, userEvent, within, waitFor } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import TopLevelLayout from "@/app/(app)/(top-level)/layout";
 import Products from "@/services/app/page/products";
-import { product } from "../fixtures";
-import { catalog } from "../mocks/app-api/catalog";
+import { filledShop, product } from "../fixtures";
 
 const first = {
   id: "0195aa00-aaaa-7000-8000-000000000001",
@@ -32,14 +31,14 @@ const data = {
 // Feed the real list the next page's searchParams when its category link is clicked.
 function FilterRoute() {
   const [params, setParams] = useState(() =>
-    Promise.resolve({ category: first.id, search: "코튼" }),
+    Promise.resolve({ category: first.slug, search: "코튼" }),
   );
   return (
     <TopLevelLayout>
       <div
         onClickCapture={(e) => {
           const link = (e.target as HTMLElement).closest<HTMLAnchorElement>(
-            ".shop-filters a",
+            ".rt-list .rt-pills a",
           );
           if (!link) return;
           e.preventDefault();
@@ -73,11 +72,14 @@ export const Categories: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByText(product.name);
-    const next = canvas.getByRole("link", { name: second.name });
+    const row = within(
+      canvas.getByRole("navigation", { name: "상품 카테고리" }),
+    );
+    const next = row.getByRole("link", { name: second.name });
     await expect(next).toHaveAttribute(
       "href",
       "/products?category=" +
-        second.id +
+        second.slug +
         "&search=" +
         encodeURIComponent("코튼"),
     );
@@ -87,22 +89,22 @@ export const Categories: Story = {
     await expect(canvas.queryByText(product.name)).toBeNull();
   },
 };
-export const PendingCategory: Story = {
-  name: "새 카테고리 응답 대기",
+export const ColorFamily: Story = {
+  name: "고른 색 계열로 바른 사진",
+  parameters: { apiMock: { data: filledShop } },
+  render: () => (
+    <TopLevelLayout>
+      <Products searchParams={Promise.resolve({ color: "레드" })} />
+    </TopLevelLayout>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByText(product.name);
-    catalog.findAll.mockImplementationOnce(() => new Promise(() => {}));
-    await userEvent.click(canvas.getByRole("link", { name: second.name }));
-    await waitFor(() =>
-      expect(canvas.getByRole("link", { name: second.name })).toHaveAttribute(
-        "aria-current",
-        "page",
-      ),
+    const [tint] = await canvas.findAllByRole("link", {
+      name: /번짐 벨벳 틴트/,
+    });
+    await expect(tint).toHaveAttribute(
+      "href",
+      "/products/velvet-tint?shade=" + encodeURIComponent("05 첫 앵두"),
     );
-    await expect(canvas.queryByText(product.name)).toBeNull();
-    await expect(
-      canvasElement.querySelector('.shop-product-grid[aria-busy="true"]'),
-    ).toBeVisible();
   },
 };

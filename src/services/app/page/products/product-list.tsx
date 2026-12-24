@@ -1,48 +1,55 @@
 "use client";
 
+import Link from "next/link";
 import { useCatalog } from "@/services/app/state/catalog";
+import { colorFamilies, type ProductView } from "@/lib/commerce";
 import { storefrontText } from "@/lib/ui-text";
-import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Pager } from "@/lib/components/ui/pager";
-import { ProductCard } from "@/services/app/_components/product-card";
+import { ProductGrid } from "@/services/app/_components/product-card";
 
-// 이 목록이 받은 URL 조건을 사용한다. 상세로 전환하는 중에도 목록의 조건은 바뀌지 않는다.
-export function ProductList({ params }: { params: URLSearchParams }) {
-  const categoryId = params.get("category") || undefined;
-  const search = (params.get("search") ?? "").trim().slice(0, 120);
-  const raw = Number(params.get("page"));
-  const page = Number.isInteger(raw) && raw > 0 && raw <= 100_000 ? raw : 1;
-  const catalog = useCatalog((state) => ({
-    list: state.list.suspend({
-      filter: { ...state.filter, categoryId, search },
-      pageable: { page, limit: 20 },
-    }),
-    actions: state.actions,
-  }));
-  const list = catalog.list;
+const PAGE = 24;
 
-  if (list.isError)
-    return <p className="mt-8 text-body text-destructive">{list.error}</p>;
-  if (list.data.items.length === 0)
-    return <EmptyState className="mt-8" title={storefrontText.empty} />;
-
+/** 거른 상품을 쪽으로 나눠 보여 준다. 색 계열을 골랐으면 카드도 그 색으로 바른 사진을 쓴다. */
+export function ProductList({
+  products,
+  color,
+  params,
+}: {
+  products: ProductView[];
+  color: string;
+  params: URLSearchParams;
+}) {
+  const actions = useCatalog((state) => state.actions);
+  if (products.length === 0)
+    return (
+      <div className="rt-empty">
+        <p>{storefrontText.empty}</p>
+        <Link className="rt-outline" href="/products">
+          조건 모두 지우기
+        </Link>
+      </div>
+    );
+  const totalPages = Math.ceil(products.length / PAGE);
+  const page = Math.min(
+    totalPages,
+    Math.max(1, Math.floor(Number(params.get("page"))) || 1),
+  );
   return (
     <>
-      <ul aria-busy={list.isFetching} className="shop-product-grid">
-        {list.data.items.map((product) => (
-          <li key={product.id}>
-            <ProductCard product={product} />
-          </li>
-        ))}
-      </ul>
-      <Pager
-        className="mt-10"
-        page={list.data.page}
-        totalPages={list.data.totalPages}
-        onChange={(page) =>
-          catalog.actions.navigatePage(page, params.toString())
-        }
+      <ProductGrid
+        // 색을 바꾸면 카드에서 미리 눌러 본 호수도 처음으로 돌린다.
+        key={color}
+        products={products.slice((page - 1) * PAGE, page * PAGE)}
+        family={colorFamilies.find((family) => family === color)}
       />
+      {totalPages > 1 && (
+        <Pager
+          className="mt-10"
+          page={page}
+          totalPages={totalPages}
+          onChange={(next) => actions.navigatePage(next, params.toString())}
+        />
+      )}
     </>
   );
 }
