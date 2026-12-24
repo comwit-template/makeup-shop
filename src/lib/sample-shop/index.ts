@@ -4,6 +4,7 @@ import {
   type CategoryView,
   type ProductView,
 } from "@/lib/commerce";
+import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
@@ -108,7 +109,7 @@ const wide = (file: string) =>
   file.startsWith("banner") ? photo(file, 1860, 846) : photo(file, 1400, 1120);
 
 const home: StorefrontView = {
-  name: "ROSYTONE",
+  name: shopInfo.name,
   categories,
   banners: banners.map(({ file, circle: [id, index], ...banner }) => ({
     ...banner,

@@ -1,3 +1,5 @@
+import { shopInfo } from "@/lib/shop-info";
+
 /**
  * Default component text for screens and screen readers, plus the date/time display locale.
  * Set the app's language in this file; installed source belongs to your app, so edit the strings directly.
@@ -230,9 +232,9 @@ export const storefrontText = {
   newArrivals: "새 상품",
 } as const;
 
-/** 로지톤 화면 문구. 상품, 배너, 룩 이름은 관리자에서 저장한 내용을 쓴다. */
+/** 화면 문구. 상품, 배너, 룩 이름은 관리자에서 저장한 내용을 쓴다. */
 export const shopText = {
-  home: "로지톤 홈",
+  home: `${shopInfo.name} 홈`,
   looks: "룩",
   lookbook: "메이크업 룩",
   menu: "메뉴",

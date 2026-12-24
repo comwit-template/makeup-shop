@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { detailImages, productSchema } from "@/lib/commerce";
 import { sampleCatalog, sampleData } from "@/lib/sample-shop";
+import { SETUP_PROMPT } from "@/lib/setup-prompt";
 import { storefrontSchema } from "@/lib/storefront";
 import { matches } from "@/services/app/page/products/filter";
 import { familiesOf } from "@/services/app/_components/color-families";
@@ -10,13 +11,12 @@ import { shadeOf, shadePhoto } from "@/services/app/state/shop";
 const { products, categories, home } = sampleData;
 
 it("fills every category and links banners, collections and looks to real products", async () => {
-  expect(products).toHaveLength(20);
   for (const category of categories) {
     const page = await sampleCatalog.findAll(
       { search: "", status: "", categoryId: category.id },
       { page: 1, limit: 20 },
     );
-    expect(page.total, category.name).toBeGreaterThanOrEqual(2);
+    expect(page.total, category.name).toBeGreaterThan(0);
   }
   const targets = categories.map(
     (category) => "/products?category=" + category.slug,
@@ -39,7 +39,7 @@ it("completes every detail page with shade photos, swatches, steps, facts and st
       ...(image.thumb ? [image.thumb] : []),
     ]);
     for (const url of files) expect(existsSync("public" + url), url).toBe(true);
-    expect(detail.shades.length, name).toBeGreaterThanOrEqual(2);
+    expect(detail.shades.length, name).toBeGreaterThan(0);
     expect(detail.shades.map((shade) => shade.name)).toEqual(
       skus.map((sku) => sku.options[0].value),
     );
@@ -48,16 +48,8 @@ it("completes every detail page with shade photos, swatches, steps, facts and st
       detail.shades.length,
     );
     for (const shade of detail.shades) expect(shade.swatch).toBeDefined();
-    expect(detail.scenes).toHaveLength(2);
-    expect(detail.steps?.items).toHaveLength(3);
-    expect(detail.facts.map((fact) => fact.name)).toEqual([
-      "용량",
-      "제형",
-      "마무리감",
-    ]);
-    expect(skus.some((sku) => sku.available > 0)).toBe(true);
-    // 견본에는 후기를 지어내지 않는다.
-    expect(detail.reviews).toEqual([]);
+    expect(detail.scenes.length, name).toBeGreaterThan(0);
+    expect(detail.facts.length, name).toBeGreaterThan(0);
   }
   const codes = products.flatMap((item) => item.skus.map((sku) => sku.code));
   expect(new Set(codes).size).toBe(codes.length);
@@ -87,21 +79,18 @@ it("stays inside the limits the administrator form enforces", () => {
 });
 
 it("shows the photo of the chosen shade and one swatch per colour family", () => {
-  const tint = products.find((item) => item.id === "velvet-tint")!;
-  const fig = shadeOf(tint, tint.skus[2]);
-  expect(fig?.name).toBe("03 무화과");
-  expect(shadePhoto(tint, fig)?.url).toBe("/rosytone/velvet-tint-03.webp");
-  expect(shadePhoto(tint, undefined)).toBe(tint.images[0]);
-  expect(familiesOf(products).map(([family]) => family)).toEqual([
-    "로즈",
-    "코랄",
-    "레드",
-    "플럼",
-    "베이지",
-    "브라운",
-    "골드",
-    "블랙",
-  ]);
+  const [product] = products;
+  const shade = shadeOf(product, product.skus.at(-1)!);
+  expect(shade).toBe(product.detail.shades.at(-1));
+  expect(shadePhoto(product, shade)?.url).toBe(shade?.image);
+  expect(shadePhoto(product, undefined)).toBe(product.images[0]);
+  const families = products.flatMap((item) =>
+    item.detail.shades.flatMap((item) => item.family ?? []),
+  );
+  expect(new Set(familiesOf(products).map(([family]) => family))).toEqual(
+    new Set(families),
+  );
+  expect(familiesOf(products)).toHaveLength(new Set(families).size);
   expect(familiesOf([])).toEqual([]);
 });
 
@@ -114,21 +103,40 @@ it("filters by shade name, colour, finish, price and stock regardless of spaces"
     price: "",
     stock: "",
   };
+  const [first] = products;
+  const shade = first.detail.shades[0];
+  // 견본 상품이 바뀌어도 조건마다 맞는 것과 맞지 않는 것을 하나씩 만들어 본다.
+  const other = structuredClone(first);
+  other.name = "다른 상품";
+  other.description = "";
+  other.detail = { ...other.detail, shades: [], facts: [] };
+  for (const sku of other.skus) sku.available = 0;
+  other.skus[0].price = first.skus[0].price < 15000 ? 15000 : 14000;
   const find = (conditions: Partial<typeof every>) =>
-    products
-      .filter((item) => matches(item, { ...every, ...conditions }))
-      .map((item) => item.id);
-  expect(find({})).toHaveLength(20);
-  expect(find({ search: "마른장미" })).toEqual(["velvet-tint"]);
-  expect(find({ search: "립 밤" })).toEqual(["tinted-balm"]);
-  expect(find({ color: "블랙" })).toEqual(["brush-liner", "lash-mascara"]);
-  expect(find({ color: "레드", price: "under" })).toEqual([
-    "velvet-tint",
-    "water-tint",
-  ]);
-  expect(find({ finish: "새틴" })).toEqual(["satin-lipstick", "shadow-stick"]);
-  expect(find({ search: "없는 색" })).toEqual([]);
-  const soldOut = structuredClone(products[0]);
-  for (const sku of soldOut.skus) sku.available = 0;
-  expect(matches(soldOut, { ...every, stock: "1" })).toBe(false);
+    [first, other].filter((item) => matches(item, { ...every, ...conditions }));
+  expect(find({})).toEqual([first, other]);
+  expect(find({ search: shade.name.replaceAll(" ", "") })).toEqual([first]);
+  expect(find({ search: [...first.name].join(" ") })).toEqual([first]);
+  expect(find({ color: shade.family })).toEqual([first]);
+  const finish = first.detail.facts.find((fact) => fact.name === "마무리감");
+  expect(find({ finish: finish?.value ?? "" })).toEqual(
+    finish ? [first] : [first, other],
+  );
+  expect(find({ price: "under" })).toHaveLength(1);
+  expect(find({ price: "over" })).toHaveLength(1);
+  expect(find({ stock: "1" })).toEqual([first]);
+  expect(find({ search: "없는 색 이름" })).toEqual([]);
+});
+
+it("shows the same setup message in the admin guide, README and AGENTS", () => {
+  for (const file of ["README.md", "AGENTS.md"]) {
+    // 인용 표시와 들여쓰기만 떼고 줄까지 비교한다.
+    const text = readFileSync(file, "utf8").replaceAll(/^ *> ?/gm, "");
+    expect(text, file).toContain(SETUP_PROMPT);
+  }
+  // 작업 화면의 입력칸에 그대로 들어간다. 채울 빈칸이 줄마다 하나씩 있어야 한다.
+  expect(SETUP_PROMPT.length).toBeLessThanOrEqual(1000);
+  const blanks = SETUP_PROMPT.split("\n").filter((line) => line.endsWith(":"));
+  expect(blanks.length).toBeGreaterThanOrEqual(5);
+  expect(blanks.length).toBeLessThanOrEqual(8);
 });

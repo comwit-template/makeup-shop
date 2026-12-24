@@ -90,7 +90,7 @@ export const Default: Story = {
 
 export const FullPage: Story = {
   name: "상세페이지를 모두 채운 상품",
-  args: { productId: "velvet-tint" },
+  args: { productId: filledShop.products[0].id },
   parameters: { apiMock: { data: filledShop } },
 };
 

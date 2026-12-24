@@ -89,22 +89,27 @@ export const Categories: Story = {
     await expect(canvas.queryByText(product.name)).toBeNull();
   },
 };
+const [colored] = filledShop.products;
+const lastShade = colored.detail.shades.at(-1)!;
 export const ColorFamily: Story = {
   name: "고른 색 계열로 바른 사진",
   parameters: { apiMock: { data: filledShop } },
   render: () => (
     <TopLevelLayout>
-      <Products searchParams={Promise.resolve({ color: "레드" })} />
+      <Products searchParams={Promise.resolve({ color: lastShade.family })} />
     </TopLevelLayout>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const [tint] = await canvas.findAllByRole("link", {
-      name: /번짐 벨벳 틴트/,
+    const [link] = await canvas.findAllByRole("link", {
+      name: new RegExp(colored.name),
     });
-    await expect(tint).toHaveAttribute(
+    const shade = colored.detail.shades.find(
+      (item) => item.family === lastShade.family,
+    )!;
+    await expect(link).toHaveAttribute(
       "href",
-      "/products/velvet-tint?shade=" + encodeURIComponent("05 첫 앵두"),
+      `/products/${colored.id}?shade=` + encodeURIComponent(shade.name),
     );
   },
 };
