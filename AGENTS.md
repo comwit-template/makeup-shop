@@ -48,6 +48,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   > 하는 일:
   > 전화번호와 이메일:
   > 주소와 영업시간:
+  > 대표 상품과 가격:
   > 상품마다 있는 색이나 호수:
   > 배송비와 무료배송 기준:
   > 원하는 색이나 분위기:
