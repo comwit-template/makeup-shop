@@ -22,6 +22,7 @@ const empty: StorefrontView = {
 const state = vi.hoisted(() => ({
   home: null as unknown,
   products: [] as unknown[],
+  failed: false,
 }));
 const show = (home: Partial<StorefrontView>) => {
   state.home = { ...empty, ...home };
@@ -30,7 +31,14 @@ vi.mock("@/services/app/state/catalog", () => ({
   useCatalog: (select: (state: unknown) => unknown) => {
     const home = { data: state.home };
     return select({
-      home: { ...home, suspend: () => home, load: () => home },
+      home: {
+        ...home,
+        suspend: () => {
+          if (state.failed) throw new Error("offline");
+          return home;
+        },
+        load: () => home,
+      },
       list: { suspend: () => ({ data: { items: state.products } }) },
       categories: { suspend: () => ({ data: sampleData.categories }) },
     });
@@ -45,12 +53,14 @@ vi.mock("@/services/app/state/cart", () => ({
   useCart: () => ({ cart: { data: null }, actions: {}, busy: false }),
 }));
 vi.mock("@/services/app/state/user", () => ({ useUser: () => null }));
+import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { HomeContent } from "@/services/app/page/home/content";
 import { ShopHeader } from "@/services/app/page/layout/shop-header";
 
 beforeEach(() => {
   show({});
   state.products = [];
+  state.failed = false;
 });
 const home = () => renderToStaticMarkup(createElement(HomeContent));
 const header = () => renderToStaticMarkup(createElement(ShopHeader));
@@ -122,4 +132,15 @@ it("leaves no strip, menu, section or footer link when a shop has no content", (
   expect(html).toContain("무료배송");
   expect(html).toContain('href="/events"');
   expect(html).not.toContain('href="/magazine"');
+});
+
+it("keeps the header and footer usable when the home request fails", () => {
+  state.failed = true;
+  const html = header() + renderToStaticMarkup(createElement(ShopFooter));
+  expect(html).toContain('aria-label="쇼핑 메뉴"');
+  for (const { slug } of sampleData.categories)
+    expect(html).toContain("/products?category=" + slug);
+  expect(html).toContain("사업자등록번호");
+  for (const text of ["rt-notice", "/events", "/magazine", "/notices"])
+    expect(html).not.toContain(text);
 });

@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Menu } from "lucide-react";
 import { useMobile } from "@comwit/ui";
+import { Recover } from "@/lib/components/recover";
 import { Button } from "@/lib/components/ui/button";
 import { shopText as t } from "@/lib/ui-text";
 import { AnnouncementBar } from "@/services/app/_components/announcement-bar";
@@ -23,9 +24,12 @@ export function DesktopShopNavigation() {
 export function ShopHeader() {
   return (
     <>
-      <Suspense fallback={null}>
-        <AnnouncementBar />
-      </Suspense>
+      {/* 홈 정보를 못 받아도 화면은 써야 한다. 실패하면 띠와 콘텐츠 메뉴만 빼고 그린다. */}
+      <Recover fallback={null}>
+        <Suspense fallback={null}>
+          <AnnouncementBar />
+        </Suspense>
+      </Recover>
       <Header />
       <ShopMenu />
     </>
@@ -38,9 +42,16 @@ function Header({ className = "" }: { className?: string }) {
       <div className="rt-wrap">
         <Wordmark />
         <nav aria-label="쇼핑 메뉴" className="rt-tabs">
-          <Suspense>
-            <Tabs />
-          </Suspense>
+          <Recover fallback={<Link href="/products">{t.all}</Link>}>
+            <Suspense>
+              <Tabs />
+            </Suspense>
+          </Recover>
+          <Recover fallback={null}>
+            <Suspense>
+              <ContentTabs />
+            </Suspense>
+          </Recover>
         </nav>
         <ShopActions>
           <Button
@@ -62,10 +73,7 @@ function Header({ className = "" }: { className?: string }) {
 function Tabs() {
   const path = usePathname();
   const slug = useSearchParams().get("category") ?? "";
-  const { categories, menus } = useCatalog((s) => ({
-    categories: s.categories.suspend().data,
-    menus: s.home.suspend().data?.menus,
-  }));
+  const categories = useCatalog((s) => s.categories.suspend()).data;
   const onList = path === "/products";
   return (
     <>
@@ -91,17 +99,23 @@ function Tabs() {
       >
         {t.looks}
       </Link>
-      {t.contentNav
-        .filter(([, , menu]) => menus?.[menu])
-        .map(([label, href]) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={path === href ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
     </>
   );
+}
+
+/** 이벤트와 매거진. 내용이 있을 때만 나온다. */
+function ContentTabs() {
+  const path = usePathname();
+  const menus = useCatalog((s) => s.home.suspend()).data?.menus;
+  return t.contentNav
+    .filter(([, , menu]) => menus?.[menu])
+    .map(([label, href]) => (
+      <Link
+        key={href}
+        href={href}
+        aria-current={path === href ? "page" : undefined}
+      >
+        {label}
+      </Link>
+    ));
 }

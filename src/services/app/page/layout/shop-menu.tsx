@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Suspense, useEffect } from "react";
 import { ChevronRight } from "lucide-react";
+import { Recover } from "@/lib/components/recover";
 import { Sheet, SheetContent, SheetTitle } from "@/lib/components/ui/sheet";
 import { shopInfo } from "@/lib/shop-info";
 import { sampleShop } from "@/lib/shop-mode";
@@ -51,9 +52,11 @@ export function ShopMenu() {
             {LINKS.map(([name, href]) => (
               <MenuLink key={href} name={name} href={href} />
             ))}
-            <Suspense>
-              <ContentLinks />
-            </Suspense>
+            <Recover fallback={null}>
+              <Suspense>
+                <ContentLinks />
+              </Suspense>
+            </Recover>
           </ul>
           <h2>고객센터</h2>
           <Link href={"tel:" + shopInfo.phone} className="rt-menu-tel">

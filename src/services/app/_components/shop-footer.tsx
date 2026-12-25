@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Recover } from "@/lib/components/recover";
 import { shopInfo } from "@/lib/shop-info";
 import { shopText as t } from "@/lib/ui-text";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -17,9 +18,11 @@ export function ShopFooter() {
         <nav aria-label="바닥글">
           <Link href="/products">전체 상품</Link>
           <Link href="/looks">{t.lookbook}</Link>
-          <Suspense>
-            <ContentLinks />
-          </Suspense>
+          <Recover fallback={null}>
+            <Suspense>
+              <ContentLinks />
+            </Suspense>
+          </Recover>
           <Link href="/account/orders">{t.orders}</Link>
           <Link href="/account">{t.account}</Link>
         </nav>

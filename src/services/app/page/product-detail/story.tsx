@@ -1,6 +1,7 @@
 "use client";
 import { Suspense } from "react";
 import type { ProductView, Shade } from "@/lib/commerce";
+import { Recover } from "@/lib/components/recover";
 import { Button } from "@/lib/components/ui/button";
 import { LookArticle } from "@/services/app/_components/look-article";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -48,9 +49,11 @@ export function Story({
       {rest.map((scene, index) => (
         <Scene key={scene.image.url} scene={scene} flip={index % 2 === 0} />
       ))}
-      <Suspense>
-        <WornWith id={product.id} />
-      </Suspense>
+      <Recover fallback={null}>
+        <Suspense>
+          <WornWith id={product.id} />
+        </Suspense>
+      </Recover>
       <Reviews productId={product.id} />
       {legal.length > 0 && (
         <section className="rt-legal rt-wrap" id="info">
