@@ -83,7 +83,7 @@ export function sampleContent(now = Date.now()): SampleContent {
         name: "룩 하나 쿠폰",
         value: 4000,
         minAmount: 35000,
-        startsAt: day(-1),
+        startsAt: day(-6),
         endsAt: day(20),
       },
     ],
@@ -121,7 +121,7 @@ export function sampleContent(now = Date.now()): SampleContent {
         image: look("sand"),
         mobileImage: null,
         couponId: "LOOK4000",
-        startsAt: day(-1),
+        startsAt: day(-6),
         endsAt: day(20),
         status: "published",
         body: [

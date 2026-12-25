@@ -97,6 +97,7 @@ function Fields({ review, onDone }: { review: OrderReview; onDone(): void }) {
               aria-label={field.name}
               className="rt-choice col-span-2"
             >
+              <p>{field.name}</p>
               {field.options.map((option) => (
                 <Button
                   key={option}
