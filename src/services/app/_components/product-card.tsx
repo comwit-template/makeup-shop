@@ -51,7 +51,10 @@ export function ProductCard({
     shades.find((item) => item.name === picked) ??
     shades.find((item) => family && item.family === family) ??
     shades[0];
-  const image = shadePhoto(product, shade);
+  // 호수나 색을 고르기 전에는 제품 사진을 먼저 보여 준다.
+  const { cover } = product.detail;
+  const plain = !picked && !family && cover;
+  const image = plain ? cover : shadePhoto(product, shade);
   const href = shadeHref(product.id, shade?.name);
   return (
     <article className="rt-card" data-lead={lead || undefined}>
@@ -67,7 +70,7 @@ export function ProductCard({
               decoding="async"
             />
           )}
-          {shade && <Swatch shade={shade} />}
+          {shade && !plain && <Swatch shade={shade} />}
           {!inStock(product) && <em>{t.soldOut}</em>}
         </div>
         <h3>{product.name}</h3>
@@ -81,7 +84,7 @@ export function ProductCard({
               variant="plain"
               size="none"
               aria-label={item.name}
-              aria-pressed={item === shade}
+              aria-pressed={!plain && item === shade}
               onClick={() => setPicked(item.name)}
             >
               <i style={{ background: item.hex }} />

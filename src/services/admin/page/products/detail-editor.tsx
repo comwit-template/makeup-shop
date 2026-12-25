@@ -17,13 +17,14 @@ import {
   type ProductInput,
 } from "@/lib/commerce";
 import { ImageField } from "@/services/admin/_components";
+import { PhotoField } from "@/services/admin/_components/content";
 
 const replace = <T,>(items: T[], index: number, patch: Partial<T>) =>
   items.map((item, i) => (i === index ? { ...item, ...patch } : item));
 const without = <T,>(items: T[], index: number) =>
   items.filter((_, i) => i !== index);
 
-/** 상세페이지 본문: 호수, 큰 사진과 글, 바르는 순서, 정보, 후기. */
+/** 목록 사진과 상세페이지 본문: 호수, 큰 사진과 글, 바르는 순서, 정보. */
 export function DetailEditor({
   draft,
   onChange,
@@ -37,6 +38,13 @@ export function DetailEditor({
 
   return (
     <div className="space-y-8">
+      <PhotoField
+        label="목록에 먼저 보일 제품 사진"
+        helperText="눈이나 볼에 바른 사진만으로 어떤 제품인지 알기 어려울 때 용기 사진을 넣습니다. 비우면 첫 호수를 바른 사진이 나옵니다."
+        image={detail.cover ?? null}
+        onChange={(cover) => update({ cover: cover ?? undefined })}
+      />
+
       <section className="space-y-3">
         <h3 className="text-title-md">큰 사진과 글</h3>
         {detail.scenes.map((scene, index) => (
@@ -262,83 +270,12 @@ export function DetailEditor({
 
       <FactFields
         title="판매할 때 꼭 적는 정보"
+        helperText="전성분, 책임판매업자, 제조국, 사용기한, 주의사항은 판매를 시작하기 전에 포장에 적힌 그대로 적어 주세요."
         example={["전성분", "포장에 적힌 전성분"]}
         facts={detail.legal}
         limit={12}
         onChange={(legal) => update({ legal })}
       />
-
-      <section className="space-y-3">
-        <h3 className="text-title-md">후기</h3>
-        <p className="text-body text-soft-foreground">
-          실제로 산 손님이 쓴 후기만 옮겨 주세요. 비어 있으면 상세에 후기 자리가
-          나오지 않습니다.
-        </p>
-        {detail.reviews.map((review, index) => (
-          <div key={index} className="flex gap-3">
-            <div className="flex-1 space-y-2">
-              <Textarea
-                aria-label={`후기 ${index + 1} 글`}
-                rows={2}
-                maxLength={500}
-                value={review.text}
-                onChange={(event) =>
-                  update({
-                    reviews: replace(detail.reviews, index, {
-                      text: event.target.value,
-                    }),
-                  })
-                }
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <Input
-                  aria-label={`후기 ${index + 1} 호수`}
-                  placeholder="01 마른 장미"
-                  value={review.shade}
-                  onChange={(event) =>
-                    update({
-                      reviews: replace(detail.reviews, index, {
-                        shade: event.target.value,
-                      }),
-                    })
-                  }
-                />
-                <Input
-                  aria-label={`후기 ${index + 1} 날짜`}
-                  placeholder="2026.12.24"
-                  value={review.date}
-                  onChange={(event) =>
-                    update({
-                      reviews: replace(detail.reviews, index, {
-                        date: event.target.value,
-                      }),
-                    })
-                  }
-                />
-              </div>
-            </div>
-            <RemoveButton
-              label={`후기 ${index + 1} 제거`}
-              onClick={() =>
-                update({ reviews: without(detail.reviews, index) })
-              }
-            />
-          </div>
-        ))}
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={detail.reviews.length >= 50}
-          onClick={() =>
-            update({
-              reviews: [...detail.reviews, { text: "", shade: "", date: "" }],
-            })
-          }
-        >
-          후기 추가
-        </Button>
-      </section>
 
       <TextField label="맨 아래 안내" helperText="비우면 나오지 않습니다.">
         <Input
@@ -367,12 +304,14 @@ function RemoveButton({ label, onClick }: { label: string; onClick(): void }) {
 
 function FactFields({
   title,
+  helperText,
   example,
   facts,
   limit,
   onChange,
 }: {
   title: string;
+  helperText?: string;
   example: readonly [string, string];
   facts: ProductDetail["facts"];
   limit: number;
@@ -381,6 +320,9 @@ function FactFields({
   return (
     <section className="space-y-3">
       <h3 className="text-title-md">{title}</h3>
+      {helperText && (
+        <p className="text-body text-soft-foreground">{helperText}</p>
+      )}
       {facts.map((fact, index) => (
         <div key={index} className="grid grid-cols-[1fr_2fr_auto] gap-3">
           <Input

@@ -8,7 +8,16 @@ import { shopInfo } from "@/lib/shop-info";
 import type { StorefrontView } from "@/lib/storefront";
 import type { CatalogAPI } from "@/services/app/api/catalog";
 import type { StorefrontAPI } from "@/services/app/api/storefront";
+import {
+  sampleContentApis,
+  sampleCoupons,
+  sampleHomeContent,
+  sampleNotices,
+  sampleReviews,
+} from "./content";
 import { banners, collections, groups, items, looks } from "./items";
+
+export { sampleCoupons, sampleNotices, sampleReviews };
 
 const photo = (name: string, width: number, height: number) => ({
   url: `/rosytone/${name}.webp`,
@@ -25,14 +34,25 @@ const categories: CategoryView[] = groups.map(({ id, name }) => ({
   name,
 }));
 
-/** 판매하기 전에 주인이 채울 자리. */
-const legal = [
-  ["전성분", "포장에 적힌 전성분을 그대로 적어 주세요"],
-  ["제조번호와 사용기한", "제품에 따로 표시"],
-  ["화장품책임판매업자", "회사 이름을 적어 주세요"],
-  ["제조국", "제조국을 적어 주세요"],
-  ["사용할 때 주의사항", "포장에 적힌 주의사항을 그대로 적어 주세요"],
-].map(([name, value]) => ({ name, value }));
+const ON_PACK = "제품 포장에 표시";
+/** 화장품 상품정보 제공 고시의 항목. 포장에 적힌 것은 판매하기 전에 주인이 관리자에서 채운다. */
+const legalOf = (amount: string, shades: string[]) =>
+  [
+    ["용량", amount],
+    ["색상", shades.join(", ")],
+    ["사용기한 또는 개봉 후 사용기간", ON_PACK],
+    ["사용방법", "위의 바르는 순서를 봐 주세요"],
+    ["화장품제조업자와 책임판매업자", ON_PACK],
+    ["제조국", ON_PACK],
+    ["전성분", ON_PACK],
+    ["기능성 화장품 심사", "해당 없음"],
+    ["사용할 때 주의사항", ON_PACK],
+    [
+      "품질보증기준",
+      "공정거래위원회 고시 소비자분쟁해결기준에 따라 보상합니다",
+    ],
+    ["소비자 상담", shopInfo.phone],
+  ].map(([name, value]) => ({ name, value }));
 
 const products: ProductView[] = items.map((item) => {
   const worn = item.shades.map((_, i) =>
@@ -50,6 +70,7 @@ const products: ProductView[] = items.map((item) => {
     statusLabel: "판매 중",
     images: [...worn, photo(`${item.id}-cut`, 1000, 1000)],
     detail: {
+      ...(item.cover && { cover: photo(`${item.id}-cut`, 1000, 1000) }),
       facts: [
         { name: "용량", value: amount },
         { name: "제형", value: texture },
@@ -78,9 +99,9 @@ const products: ProductView[] = items.map((item) => {
         image: photo(`${item.id}-steps`, 1600, 800),
         items: [...item.steps],
       },
-      reviews: [],
-      legal,
-      notice: "사진은 AI로 만들었고 가격과 용량은 견본이에요.",
+      legal: legalOf(amount, names),
+      notice:
+        "바른 모습은 AI로 만든 예시 사진이에요. 화면과 피부 톤에 따라 실제 색과 다르게 보일 수 있어요.",
     },
     skus: names.map((name, i) => {
       const options = [{ name: "호수", value: name }];
@@ -108,38 +129,58 @@ const pick = (ids: readonly string[]) =>
 const wide = (file: string) =>
   file.startsWith("banner") ? photo(file, 1860, 846) : photo(file, 1400, 1120);
 
-const home: StorefrontView = {
-  name: shopInfo.name,
-  categories,
-  banners: banners.map(({ file, circle: [id, index], ...banner }) => ({
-    ...banner,
-    image: wide(file),
-    circle: swatch(id, index),
-    enabled: true,
-  })),
-  collections: collections.map(({ title, ids }) => ({
-    title,
-    products: pick(ids),
-  })),
-  looks: looks.map(({ title, file, items }) => ({
-    title,
-    image: wide(file),
-    products: pick(items.map(([id]) => id)),
-    shades: Object.fromEntries(
-      items.map(([id, index]) => [
-        id,
-        productById.get(id)!.detail.shades[index - 1].name,
-      ]),
-    ),
-  })),
+/** 이벤트 기간과 띠 안내가 오늘에 맞게 나오도록 부를 때마다 만든다. */
+const home = (): StorefrontView => {
+  const { sections, ...content } = sampleHomeContent();
+  return {
+    name: shopInfo.name,
+    categories,
+    banners: banners.map(({ file, circle: [id, index], ...banner }) => ({
+      ...banner,
+      image: wide(file),
+      circle: swatch(id, index),
+      enabled: true,
+    })),
+    sections: [
+      { type: "banners" },
+      { type: "categories" },
+      ...collections.map(({ title, ids }) => ({
+        type: "products" as const,
+        source: "manual" as const,
+        title,
+        products: pick(ids),
+      })),
+      ...sections,
+    ],
+    looks: looks.map(({ title, file, items }) => ({
+      title,
+      image: wide(file),
+      products: pick(items.map(([id]) => id)),
+      shades: Object.fromEntries(
+        items.map(([id, index]) => [
+          id,
+          productById.get(id)!.detail.shades[index - 1].name,
+        ]),
+      ),
+    })),
+    ...content,
+  };
 };
 
 /** 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */
-export const sampleData = { products, categories, home };
+export const sampleData = {
+  products,
+  categories,
+  get home() {
+    return home();
+  },
+};
 
 export const sampleStorefront: StorefrontAPI = {
-  find: async () => structuredClone(home),
+  find: async () => structuredClone(home()),
 };
+export const { events: sampleEvents, articles: sampleArticles } =
+  sampleContentApis(productById);
 
 const compact = (text: string) =>
   text.normalize("NFC").replaceAll(/\s/g, "").toLowerCase();

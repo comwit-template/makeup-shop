@@ -26,6 +26,8 @@ export type ColorFamily = (typeof colorFamilies)[number];
 
 /** 상품 상세페이지의 본문. 상품마다 `products.detail` 에 JSON 으로 저장하고 관리자에서 고친다. */
 export const productDetailSchema = z.object({
+  /** 목록에 먼저 보일 제품 사진. 바른 사진만으로 어떤 제품인지 알기 어려울 때 넣는다. */
+  cover: image.optional(),
   /** 용량, 제형, 마무리감. `마무리감` 은 목록 필터에도 쓴다. */
   facts: z.array(fact).max(8).default([]),
   /** 호수. 이름은 `호수` 옵션 값과 같게 쓴다. */
@@ -59,17 +61,6 @@ export const productDetailSchema = z.object({
     .object({ image, items: z.array(z.string().trim().max(60)).length(3) })
     .nullable()
     .default(null),
-  /** 실제로 산 손님의 후기. 비어 있으면 후기 자리가 나오지 않는다. */
-  reviews: z
-    .array(
-      z.object({
-        shade: z.string().trim().max(60).default(""),
-        text: z.string().trim().min(1).max(500),
-        date: z.string().trim().max(20).default(""),
-      }),
-    )
-    .max(50)
-    .default([]),
   /** 전성분, 책임판매업자처럼 판매할 때 꼭 적어야 하는 정보. */
   legal: z.array(fact).max(12).default([]),
   notice: z.string().trim().max(200).default(""),
@@ -81,6 +72,7 @@ export const emptyProductDetail = (): ProductDetail =>
 
 /** 상세페이지에만 쓰는 사진. 저장할 때 업로드한 파일인지 확인한다. */
 export const detailImages = (detail: ProductDetail) => [
+  ...(detail.cover ? [detail.cover] : []),
   ...detail.shades.flatMap((shade) => shade.swatch ?? []),
   ...detail.scenes.map((scene) => scene.image),
   ...(detail.steps ? [detail.steps.image] : []),

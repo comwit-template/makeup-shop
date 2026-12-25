@@ -28,12 +28,16 @@ vi.mock("@ssgoi/react", () => ({
 vi.mock("@/services/app/state/user", () => ({
   useUser: Object.assign(() => null, { hydrate() {} }),
 }));
+vi.mock("@/services/app/state/reviews", () => ({
+  useReviews: () => ({ summary: { data: null }, list: {} }),
+}));
 vi.mock("@/services/app/state/cart", () => ({
   useCart: () => ({ cart: { data: null }, actions: {}, busy: false }),
 }));
 vi.mock("@/services/app/state/catalog", () => ({
   useCatalog: () => ({
-    data: Object.assign([], { looks: [] }),
+    data: { looks: [], announcements: [{ text: "무료배송", href: "" }] },
+    categories: [],
     detail: { data: product },
     actions: {},
   }),

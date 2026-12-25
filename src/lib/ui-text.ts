@@ -255,6 +255,16 @@ export const shopText = {
   unlike: "찜 해제",
   account: "마이페이지",
   orders: "주문 내역",
+  /** 이름, 주소, 내용이 있는지 보는 메뉴 이름. 내용이 없으면 나오지 않는다. */
+  contentNav: [
+    ["이벤트", "/events", "events"],
+    ["매거진", "/magazine", "articles"],
+  ],
+  couponNav: [["쿠폰", "/account/coupons", "coupons"]],
+  helpNav: [
+    ["공지", "/notices", "notices"],
+    ["자주 묻는 것", "/faq", "faqs"],
+  ],
   shipping: "기본 배송비 3,000원, 50,000원 이상 무료배송",
   sampleOrder: "견본 상점이라 실제로 결제하거나 배송하지 않아요.",
 } as const;

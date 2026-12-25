@@ -3342,6 +3342,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(detail)/account/coupons/page.tsx",
+      "path": "/account/coupons",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(detail)/account/orders/page.tsx",
       "path": "/account/orders",
       "intercepted": false
@@ -3447,6 +3452,21 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(top-level)/events/page.tsx",
+      "path": "/events",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/events/[slug]/page.tsx",
+      "path": "/events/[slug]",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/faq/page.tsx",
+      "path": "/faq",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(entry)/login/page.tsx",
       "path": "/login",
       "intercepted": false
@@ -3454,6 +3474,26 @@
     {
       "file": "src/app/(app)/(top-level)/looks/page.tsx",
       "path": "/looks",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/magazine/page.tsx",
+      "path": "/magazine",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/magazine/[slug]/page.tsx",
+      "path": "/magazine/[slug]",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/notices/page.tsx",
+      "path": "/notices",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(detail)/notices/[id]/page.tsx",
+      "path": "/notices/[id]",
       "intercepted": false
     },
     {

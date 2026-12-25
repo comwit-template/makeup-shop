@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
-import type { CategoryView } from "@/lib/commerce";
-import type { StorefrontView } from "@/lib/storefront";
+import type { CategoryView, ProductView } from "@/lib/commerce";
 import { ProductCard } from "@/services/app/_components/product-card";
 
 type Props = {
-  collection: StorefrontView["collections"][number];
+  collection: { title: string; products: ProductView[] };
   categories: CategoryView[];
 };
 

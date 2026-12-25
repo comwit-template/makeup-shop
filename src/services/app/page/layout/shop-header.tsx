@@ -4,9 +4,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Menu } from "lucide-react";
 import { useMobile } from "@comwit/ui";
-import { shopNotices } from "@/lib/shop-info";
 import { Button } from "@/lib/components/ui/button";
 import { shopText as t } from "@/lib/ui-text";
+import { AnnouncementBar } from "@/services/app/_components/announcement-bar";
 import { ShopActions, Wordmark } from "@/services/app/_components/shop-tools";
 import { useCatalog } from "@/services/app/state/catalog";
 import { openShopMenu, ShopMenu } from "./shop-menu";
@@ -23,24 +23,12 @@ export function DesktopShopNavigation() {
 export function ShopHeader() {
   return (
     <>
-      <Notices />
+      <Suspense fallback={null}>
+        <AnnouncementBar />
+      </Suspense>
       <Header />
       <ShopMenu />
     </>
-  );
-}
-
-function Notices() {
-  return (
-    <div className="rt-notice">
-      <ul>
-        {shopNotices.map(([text, href]) => (
-          <li key={text}>
-            <Link href={href}>{text}</Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -74,7 +62,10 @@ function Header({ className = "" }: { className?: string }) {
 function Tabs() {
   const path = usePathname();
   const slug = useSearchParams().get("category") ?? "";
-  const categories = useCatalog((s) => s.categories.suspend()).data;
+  const { categories, menus } = useCatalog((s) => ({
+    categories: s.categories.suspend().data,
+    menus: s.home.suspend().data?.menus,
+  }));
   const onList = path === "/products";
   return (
     <>
@@ -100,6 +91,17 @@ function Tabs() {
       >
         {t.looks}
       </Link>
+      {t.contentNav
+        .filter(([, , menu]) => menus?.[menu])
+        .map(([label, href]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={path === href ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
     </>
   );
 }

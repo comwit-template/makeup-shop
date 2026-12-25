@@ -49,13 +49,11 @@ export function ShopMenu() {
           </Suspense>
           <ul>
             {LINKS.map(([name, href]) => (
-              <li key={href}>
-                <Link replace href={href}>
-                  {name}
-                  <ChevronRight />
-                </Link>
-              </li>
+              <MenuLink key={href} name={name} href={href} />
             ))}
+            <Suspense>
+              <ContentLinks />
+            </Suspense>
           </ul>
           <h2>고객센터</h2>
           <Link href={"tel:" + shopInfo.phone} className="rt-menu-tel">
@@ -66,6 +64,25 @@ export function ShopMenu() {
       </SheetContent>
     </Sheet>
   );
+}
+
+function MenuLink({ name, href }: { name: string; href: string }) {
+  return (
+    <li>
+      <Link replace href={href}>
+        {name}
+        <ChevronRight />
+      </Link>
+    </li>
+  );
+}
+
+/** 이벤트, 쿠폰, 매거진, 공지. 내용이 있을 때만 나온다. */
+function ContentLinks() {
+  const menus = useCatalog((s) => s.home.suspend()).data?.menus;
+  return [...t.contentNav, ...t.couponNav, ...t.helpNav]
+    .filter(([, , menu]) => menus?.[menu])
+    .map(([name, href]) => <MenuLink key={href} name={name} href={href} />);
 }
 
 function Member() {
