@@ -70,7 +70,13 @@ const products: ProductView[] = items.map((item) => {
     statusLabel: "판매 중",
     images: [...worn, photo(`${item.id}-cut`, 1000, 1000)],
     detail: {
-      ...(item.cover && { cover: photo(`${item.id}-cut`, 1000, 1000) }),
+      ...(item.cover && {
+        cover: photo(
+          `${item.id}-${item.cover}`,
+          1000,
+          item.cover === "card" ? 1100 : 1000,
+        ),
+      }),
       facts: [
         { name: "용량", value: amount },
         { name: "제형", value: texture },

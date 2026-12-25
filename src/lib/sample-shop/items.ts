@@ -24,8 +24,9 @@ type Item = {
   text: string;
   /** [이름, 색 계열, 견본색]. 견본색은 발색 사진에서 잰 값이다. */
   shades: readonly (readonly [string, ColorFamily, string])[];
-  /** 바른 사진만으로 어떤 제품인지 알기 어려워 목록에 용기 사진을 먼저 보인다. */
-  cover?: true;
+  /** 바른 사진만으로 어떤 제품인지 알기 어려워 목록에 용기 사진을 먼저 보인다.
+   * cut 은 상세의 패키지 사진(1:1), card 는 목록에 맞춰 찍은 사진(10:11)이다. */
+  cover?: "cut" | "card";
   /** 품절로 보여 줄 호수 번호. */
   soldOut?: readonly number[];
   /** 용량, 제형, 마무리감. */
@@ -122,7 +123,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "single-shadow",
-    cover: true,
+    cover: "cut",
     name: "한 칸 섀도",
     group: "shadow",
     price: 9000,
@@ -164,7 +165,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "liquid-blush",
-    cover: true,
+    cover: "cut",
     name: "스미는 리퀴드 블러셔",
     group: "blusher",
     price: 16000,
@@ -185,7 +186,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "powder-glow",
-    cover: true,
+    cover: "cut",
     name: "빛가루 하이라이터",
     group: "highlighter",
     price: 20000,
@@ -205,7 +206,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "quad-palette",
-    cover: true,
+    cover: "cut",
     name: "네 칸 섀도 팔레트",
     group: "shadow",
     price: 28000,
@@ -270,7 +271,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "shadow-stick",
-    cover: true,
+    cover: "cut",
     name: "쓱 섀도 스틱",
     group: "shadow",
     price: 13000,
@@ -291,7 +292,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "cheek-balm",
-    cover: true,
+    cover: "cut",
     name: "크림 치크밤",
     group: "blusher",
     price: 15000,
@@ -311,7 +312,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "brush-liner",
-    cover: true,
+    cover: "cut",
     name: "가는 붓 아이라이너",
     group: "liner",
     price: 13000,
@@ -331,7 +332,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "glaze-stick",
-    cover: true,
+    cover: "cut",
     name: "이슬 하이라이터 스틱",
     group: "highlighter",
     price: 17000,
@@ -351,7 +352,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "lash-mascara",
-    cover: true,
+    cover: "cut",
     name: "한 올 마스카라",
     group: "liner",
     price: 15000,
@@ -371,7 +372,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "tinted-balm",
-    cover: true,
+    cover: "cut",
     name: "스민 컬러 립밤",
     group: "gloss",
     price: 11000,
@@ -391,7 +392,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "brow-pencil",
-    cover: true,
+    cover: "cut",
     name: "얇은 브로우 펜슬",
     group: "liner",
     price: 9000,
@@ -432,7 +433,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "lip-liner",
-    cover: true,
+    cover: "cut",
     name: "입술 선 펜슬",
     group: "liner",
     price: 10000,

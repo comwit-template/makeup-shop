@@ -39,7 +39,7 @@ export const Editing: Story = {
     );
     await waitFor(() =>
       expect(
-        dialog.getByRole("button", { name: "한 칸 섀도 빼기" }),
+        dialog.getByRole("button", { name: "얇은 브로우 펜슬 빼기" }),
       ).toBeVisible(),
     );
   },

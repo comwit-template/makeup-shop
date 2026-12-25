@@ -10,6 +10,8 @@ export const shopInfo = {
   owner: "홍길동",
   businessNumber: "000-00-00000",
   mailOrderNumber: "0000-지역-0000",
+  /** 화장품책임판매업 등록번호. 화장품을 팔 때 바닥글에 나온다. */
+  cosmeticsNumber: "제0000호",
   address: "가게 주소",
   phone: "00-0000-0000",
   email: "hello@example.com",

@@ -59,10 +59,19 @@ export const ArrangedSections: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole("heading", { name: "이번 주" });
+    // 룩과 모든 호수는 상품 진열을 따라다닌다. 끈 매거진은 나오지 않는다.
+    await canvas.findByRole("heading", { name: /^모든 호수/ });
     const titles = canvas
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent);
-    await expect(titles).toEqual(["이번 주", "새로 들어온 색", "리뷰"]);
+    await expect(titles).toEqual([
+      "이번 주",
+      "들장미 뺨",
+      "새로 들어온 색",
+      "모든 호수 58",
+      "리뷰",
+      "고객센터",
+    ]);
   },
 };
 export const Empty: Story = {

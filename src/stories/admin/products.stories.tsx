@@ -41,7 +41,7 @@ export const DetailPage: Story = {
       await within(canvasElement.ownerDocument.body).findByRole("dialog"),
     );
     await userEvent.click(
-      await dialog.findByRole("button", { name: "상세페이지" }),
+      await dialog.findByRole("button", { name: "목록 사진과 상세페이지" }),
     );
     await expect(
       await dialog.findByRole("textbox", { name: "사진 1 제목" }),

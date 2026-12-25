@@ -32,9 +32,12 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - `src/lib/shop-mode.ts` decides. Unless `NEXT_PUBLIC_SHOP_MODE=live`, `useCatalog`
   reads `src/lib/sample-shop`, and saved items, the bag and orders stay in the
   visitor's browser (`src/services/app/state/shop.ts`). There is no login or payment.
+- Events, coupons, magazine articles, notices, FAQs and the top announcement line are samples
+  too: `src/lib/sample-shop/content-items.ts`. Their dates are counted from today. There are
+  no sample reviews and none may be invented.
 - Until then, change products, shades, banners, home sections and looks in
-  `src/lib/sample-shop/items.ts`, photos in `public/rosytone/`, and business details and
-  the notice strip in `src/lib/shop-info.ts`.
+  `src/lib/sample-shop/items.ts`, photos in `public/rosytone/`, and business details in
+  `src/lib/shop-info.ts`.
 - After the first deployment, register the live address as `SITE_URL` with `upsert_envs`
   and publish once more. Share images and the sitemap need it.
 - **Tell a new owner where they are.** When a conversation starts without a clear task, or
@@ -64,14 +67,27 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - Never add a second mock path or connect sample orders to payment.
 
 A product's detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`):
-facts, shades, scenes, three application steps, reviews, legal details, notice. A shade's
+an optional list photo (`cover`), facts, shades, scenes, three application steps, legal
+details, notice. `cover` is for products whose worn photo does not tell what they are; a card
+shows it until a shade or colour is picked. A shade's
 name equals its `호수` option value (`01 마른 장미`); `family` drives 컬러로 고르기 and
 `마무리감` in facts drives the finish filter. "함께 쓰면 좋은 색" comes from the looks in the
 home document, so do not store pairings on the product.
 
 Cosmetics copy: describe colour, texture and how to apply. Do not write effects on skin,
 medical-sounding benefits, "무자극", rankings, ratings or sales counts without real evidence.
-Reviews hold only what real buyers wrote; an empty list hides the section.
+Reviews come only from real buyers through the order page.
+
+Operating content (`src/lib/content`, `src/lib/commerce/coupon.ts`, `src/lib/storefront.ts`):
+
+- `orders.subtotal` is the product amount after the coupon discount; the amount before it is
+  `subtotal + discount`. Only the server computes a discount, and a refund returns only what
+  was paid for that line. Never edit the CHECK constraints of existing tables.
+- The home is `sections` in the `storefront_content` document. The server sends only sections
+  that are on and have content, and `menus` tells which menu links to draw. Do not count again
+  on a screen. The first look follows 컬러로 고르기, and 모든 호수 follows the last product section.
+- An event opens and closes by its period at request time. Drafts and events that have not
+  started answer as missing even by their address.
 
 ---
 

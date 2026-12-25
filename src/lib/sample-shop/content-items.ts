@@ -17,7 +17,6 @@ const photo = (name: string, width: number, height: number): ImageAsset => ({
 const look = (name: string) => photo(`look-${name}`, 1400, 1120);
 /** 호수를 바른 사진. */
 const worn = (name: string) => photo(name, 960, 1200);
-const sheet = (id: string) => photo(`${id}-sheet`, 1500, 1000);
 const steps = (id: string) => photo(`${id}-steps`, 1600, 800);
 const text = (markdown: string): ContentBlock => ({ type: "text", markdown });
 const image = (
@@ -153,7 +152,7 @@ export function sampleContent(now = Date.now()): SampleContent {
         slug: "first-colors",
         title: "처음 오셨다면",
         summary: "색을 고르는 순서 세 단계와 먼저 써 볼 다섯 가지.",
-        image: sheet("velvet-tint"),
+        image: photo("velvet-tint-sheet", 1500, 1000),
         mobileImage: null,
         couponId: "HELLO3000",
         startsAt: day(-20),

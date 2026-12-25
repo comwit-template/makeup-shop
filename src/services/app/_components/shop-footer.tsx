@@ -25,7 +25,8 @@ export function ShopFooter() {
         </nav>
         <p>
           {shopInfo.company} · 대표 {shopInfo.owner} · 사업자등록번호{" "}
-          {shopInfo.businessNumber} · 통신판매업 {shopInfo.mailOrderNumber}
+          {shopInfo.businessNumber} · 통신판매업 {shopInfo.mailOrderNumber} ·
+          화장품책임판매업 {shopInfo.cosmeticsNumber}
           <br />
           {shopInfo.address} · {shopInfo.email}
         </p>

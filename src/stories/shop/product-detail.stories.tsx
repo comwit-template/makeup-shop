@@ -109,7 +109,9 @@ export const WithReviews: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByText(reviewExamples[1].content);
-    await userEvent.click(canvas.getByRole("button", { name: "피부 톤 밝은 편" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: "피부 톤 밝은 편" }),
+    );
     await waitFor(() =>
       expect(canvas.queryByText(reviewExamples[1].content)).toBeNull(),
     );
@@ -144,9 +146,11 @@ export const Seeded: Story = {
   render: () => <FromList productId={product.id} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole("link", { name: new RegExp(product.name) }),
-    );
+    // 카드에는 상품 링크와 호수 고르기 링크가 있다. 첫 번째가 상품 링크다.
+    const [link] = await canvas.findAllByRole("link", {
+      name: new RegExp(product.name),
+    });
+    await userEvent.click(link);
     const heading = await canvas.findByRole("heading", {
       level: 1,
       name: product.name,
