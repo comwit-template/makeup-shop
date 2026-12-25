@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
+import { Suspense } from "react";
 import { shopInfo } from "@/lib/shop-info";
 import { shopText as t } from "@/lib/ui-text";
 import { useCatalog } from "@/services/app/state/catalog";
 
 export function ShopFooter() {
-  const menus = useCatalog((s) => s.home).data?.menus;
   return (
     <footer className="rt-foot">
       <div className="rt-wrap">
@@ -17,13 +17,9 @@ export function ShopFooter() {
         <nav aria-label="바닥글">
           <Link href="/products">전체 상품</Link>
           <Link href="/looks">{t.lookbook}</Link>
-          {[...t.contentNav, ...t.helpNav]
-            .filter(([, , menu]) => menus?.[menu])
-            .map(([label, href]) => (
-              <Link key={href} href={href}>
-                {label}
-              </Link>
-            ))}
+          <Suspense>
+            <ContentLinks />
+          </Suspense>
           <Link href="/account/orders">{t.orders}</Link>
           <Link href="/account">{t.account}</Link>
         </nav>
@@ -36,4 +32,16 @@ export function ShopFooter() {
       </div>
     </footer>
   );
+}
+
+/** 이벤트, 매거진, 공지. 내용이 있을 때만 나온다. */
+function ContentLinks() {
+  const menus = useCatalog((s) => s.home.suspend()).data?.menus;
+  return [...t.contentNav, ...t.helpNav]
+    .filter(([, , menu]) => menus?.[menu])
+    .map(([label, href]) => (
+      <Link key={href} href={href}>
+        {label}
+      </Link>
+    ));
 }

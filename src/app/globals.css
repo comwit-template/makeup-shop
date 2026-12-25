@@ -177,46 +177,46 @@ html:has(.rt-shop) {
   object-fit: cover;
 }
 
-/* 띠 공지와 머리글 */
+/* 띠 안내와 머리글. 내리면 띠만 위로 숨는다. */
 .rt-shop [data-slot="tab-shell-top"] {
   position: sticky;
-  top: -36px;
+  top: 0;
   z-index: 30;
 }
+.rt-shop [data-slot="tab-shell-top"]:has(.rt-notice) {
+  top: -36px;
+}
 .rt-notice {
+  position: relative;
   height: 36px;
   overflow: hidden;
   background: var(--brand);
   color: #ffeeea;
-}
-.rt-notice ul {
-  animation: rt-roll 15s infinite;
-}
-.rt-notice:hover ul,
-.rt-notice:focus-within ul {
-  animation-play-state: paused;
-}
-.rt-notice a {
-  display: grid;
-  place-items: center;
-  height: 36px;
   font-size: 13px;
   font-weight: 500;
+  text-align: center;
 }
-@keyframes rt-roll {
-  0%,
-  30%,
-  100% {
-    transform: none;
-  }
-  33%,
-  63% {
-    transform: translateY(-36px);
-  }
-  66%,
-  96% {
-    transform: translateY(-72px);
-  }
+.rt-notice > * {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 16px;
+  overflow: hidden;
+  line-height: 36px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s,
+    visibility 0s 0.35s;
+}
+.rt-notice > [data-shown] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
 }
 .shop-header {
   background: #fff;
@@ -1259,17 +1259,6 @@ html:has(.rt-shop) {
   margin-top: 16px;
   font-size: 14px;
 }
-.rt-reviews ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 28px;
-  margin-top: 26px;
-}
-.rt-reviews small {
-  color: var(--rt-soft);
-  font-size: 14px;
-}
-
 /* 메이크업 룩 */
 .rt-looks {
   display: grid;
@@ -1565,18 +1554,33 @@ html:has(.rt-shop) {
   max-width: 450px;
 }
 
+/* 이벤트와 매거진까지 메뉴가 한 줄에 들어오게 한다. */
+@media (max-width: 1240px) and (min-width: 769px) {
+  .shop-header > div {
+    gap: 24px;
+  }
+  .shop-header .rt-logo img {
+    width: 138px;
+  }
+  .shop-header .rt-tabs {
+    gap: 15px;
+  }
+  .shop-header .rt-tabs a {
+    font-size: 14px;
+  }
+}
 @media (max-width: 1080px) and (min-width: 769px) {
   .rt-rail {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .shop-header > div {
-    gap: 22px;
+    gap: 18px;
   }
-  .rt-tabs {
-    gap: 15px;
+  .shop-header .rt-tabs {
+    gap: 11px;
   }
-  .rt-tabs a {
-    font-size: 14px;
+  .shop-header .rt-tabs a {
+    letter-spacing: -0.04em;
   }
   .rt-shade-list {
     grid-template-columns: 1fr;
@@ -1596,11 +1600,14 @@ html:has(.rt-shop) {
   .rt-mobile.rt-mobile {
     display: grid;
   }
-  .rt-shop [data-slot="tab-shell-top"] {
+  .rt-shop [data-slot="tab-shell-top"]:has(.rt-notice) {
     top: calc(-36px - env(safe-area-inset-top));
   }
   .rt-notice {
     height: calc(36px + env(safe-area-inset-top));
+  }
+  /* 띠가 없으면 위쪽 안전 영역은 머리글이 채운다. */
+  .rt-shop [data-slot="tab-shell-top"]:not(:has(.rt-notice)) .shop-header {
     padding-top: env(safe-area-inset-top);
   }
   .shop-header > div {
@@ -1631,6 +1638,8 @@ html:has(.rt-shop) {
   .rt-hero[data-empty] {
     height: auto;
     aspect-ratio: 39/57;
+    /* 낮은 화면에서도 글과 단추가 하단 탭 위에 온다. */
+    max-height: max(300px, calc(100svh - 226px));
     background: #35151d;
   }
   .rt-hero > div:first-child > a > img:first-child {
@@ -1827,7 +1836,9 @@ html:has(.rt-shop) {
   .rt-detail > section {
     padding: 26px var(--rt-pad) 40px;
   }
+  /* 호수를 고르는 자리가 구매 바에 가리지 않게 사진 높이를 줄인다. */
   .rt-closeup > img {
+    max-height: max(250px, calc(100svh - 400px));
     border-radius: 0;
   }
   .rt-closeup > .rt-swatch {
@@ -1948,8 +1959,557 @@ html:has(.rt-shop) {
     width: 84px;
   }
 }
+
+/* ── 운영 콘텐츠: 이벤트, 매거진, 쿠폰, 공지, 리뷰 ───────────────────── */
+.rt-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rt-heading a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.rt-heading a:hover {
+  color: var(--rt-rose);
+}
+.rt-heading svg {
+  width: 16px;
+  height: 16px;
+}
+.rt-events,
+.rt-articles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px 20px;
+}
+.rt-articles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rt-section > :is(.rt-events, .rt-articles, .rt-reviews) {
+  margin-top: 28px;
+}
+.rt-events a > div,
+.rt-articles a > div {
+  position: relative;
+  aspect-ratio: 5/4;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--rt-petal);
+}
+.rt-articles a > div {
+  aspect-ratio: 1 / 1.1;
+}
+.rt-events img,
+.rt-articles img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.rt-events a:hover img,
+.rt-articles a:hover img {
+  transform: scale(1.04);
+}
+.rt-events b {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 0 13px;
+  border-radius: 15px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 30px;
+}
+.rt-events [data-ended] img {
+  filter: saturate(0.35);
+  opacity: 0.6;
+}
+.rt-events h3,
+.rt-articles h3 {
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+}
+.rt-articles h3 {
+  font-size: 17px;
+}
+.rt-events p,
+.rt-articles p {
+  margin-top: 5px;
+  color: var(--rt-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.rt-events small {
+  display: block;
+  margin-top: 8px;
+  color: var(--rt-rose);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rt-article {
+  padding-bottom: 104px;
+}
+.rt-article-cover {
+  display: block;
+  width: min(100% - 2 * var(--rt-pad), 960px);
+  margin: 40px auto 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--rt-petal);
+}
+.rt-article-cover img {
+  width: 100%;
+  height: auto;
+  max-height: 600px;
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+.rt-article > header {
+  width: min(100% - 2 * var(--rt-pad), 720px);
+  margin: 40px auto 0;
+}
+.rt-article > header small {
+  color: var(--rt-rose);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rt-shop .rt-article > header h1 {
+  margin: 10px 0 12px;
+  font-size: clamp(29px, 3.2vw, 46px);
+}
+.rt-article > header p {
+  color: var(--rt-soft);
+  font-size: 18px;
+  line-height: 1.6;
+}
+.rt-article[data-read] .rt-article-cover {
+  width: min(100% - 2 * var(--rt-pad), 560px);
+}
+.rt-article[data-read] .rt-article-cover img {
+  max-height: none;
+}
+.rt-article[data-read] > header {
+  text-align: center;
+}
+.rt-body {
+  display: grid;
+  gap: 48px;
+  margin-top: 44px;
+}
+.rt-body > * {
+  width: min(100% - 2 * var(--rt-pad), 720px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.rt-body > .rt-body-products {
+  width: min(100% - 2 * var(--rt-pad), 1160px);
+}
+.rt-body figure[data-tall] {
+  max-width: 560px;
+}
+.rt-body figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.rt-body figcaption {
+  margin-top: 12px;
+  color: var(--rt-soft);
+  font-size: 14px;
+}
+.rt-shop .rt-body-products > h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.rt-body-products .rt-grid {
+  gap: 30px 16px;
+  margin-top: 20px;
+}
+/* 상품이 넷보다 적으면 글 폭에 맞추고, 다섯이면 한 줄에 다 놓는다. */
+@media (min-width: 769px) {
+  .rt-body > .rt-body-products[data-few] {
+    width: min(100% - 2 * var(--rt-pad), 720px);
+  }
+  .rt-body-products[data-few] .rt-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rt-body-products .rt-grid[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rt-body-products .rt-grid[data-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.rt-body-products .rt-grid > li {
+  display: flex;
+  flex-direction: column;
+}
+.rt-body-products .rt-card {
+  height: auto;
+  padding-bottom: 14px;
+}
+.rt-body-products .rt-quick {
+  display: none;
+}
+.rt-add.rt-add {
+  width: 100%;
+  height: 44px;
+  margin-top: auto;
+  border: 1px solid #dcbfbb;
+  border-radius: 22px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rt-add.rt-add:hover:not(:disabled) {
+  background: var(--rt-petal);
+}
+.rt-add:disabled {
+  color: var(--rt-soft);
+  opacity: 0.6;
+}
+
+.rt-prose {
+  color: var(--rt-ink);
+  font-size: 17px;
+  line-height: 1.8;
+}
+.rt-shop .rt-prose h2 {
+  margin: 34px 0 10px;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.rt-prose > :first-child,
+.rt-shop .rt-prose > h2:first-child {
+  margin-top: 0;
+}
+.rt-prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rt-panel .rt-prose,
+.rt-faq .rt-prose {
+  font-size: 15px;
+}
+.rt-panel .rt-prose p {
+  color: inherit;
+}
+.rt-row > span[data-pinned] {
+  font-weight: 700;
+}
+.rt-row > small {
+  flex: none;
+  margin: 0;
+}
+.rt-row > a:not(:has(img)) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rt-ticket {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--rt-petal);
+}
+.rt-article > .rt-ticket {
+  width: min(100% - 2 * var(--rt-pad), 720px);
+  margin: 56px auto 0;
+}
+.rt-ticket > div {
+  flex: 1;
+  min-width: 0;
+}
+.rt-ticket strong {
+  display: block;
+  color: var(--rt-rose);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.rt-ticket b {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.rt-ticket small {
+  display: block;
+  margin-top: 6px;
+  color: var(--rt-soft);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.rt-ticket .rt-primary.rt-primary {
+  flex: none;
+  width: auto;
+  min-width: 116px;
+}
+.rt-ticket > span {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rt-ticket[data-off] {
+  background: var(--rt-mist);
+}
+.rt-ticket[data-off] :is(strong, b),
+.rt-ticket[data-off] > span {
+  color: var(--rt-soft);
+}
+.rt-coupon {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rt-line);
+}
+.rt-coupon [data-slot="select-trigger"] {
+  height: 48px;
+}
+
+.rt-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--rt-rose);
+}
+.rt-stars svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.5;
+}
+.rt-review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rt-review-head h2 {
+  margin-right: 6px;
+}
+.rt-review-empty p {
+  margin-top: 14px;
+  color: var(--rt-soft);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.rt-filter > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 26px;
+}
+.rt-filter button,
+.rt-choice button {
+  height: 40px;
+  padding: 0 17px;
+  border: 1px solid #e8d0cc;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 550;
+}
+:is(.rt-filter, .rt-choice) button[aria-pressed="true"] {
+  border-color: var(--rt-rose);
+  background: var(--rt-rose);
+  color: #fff;
+}
+.rt-reviews > li {
+  padding: 26px 0;
+  border-top: 1px solid var(--rt-line);
+}
+.rt-reviews p {
+  margin: 10px 0;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.rt-reviews small {
+  display: block;
+  color: var(--rt-soft);
+  font-size: 13px;
+}
+.rt-review-photos {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.rt-review-photos img {
+  width: 96px;
+  height: 120px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.rt-reply {
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--rt-mist);
+  font-size: 14px;
+}
+.rt-reply b {
+  display: block;
+}
+.rt-reviews[data-cards] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 20px;
+}
+.rt-rate {
+  display: flex;
+  color: var(--rt-rose);
+}
+.rt-rate button {
+  width: 44px;
+  height: 44px;
+}
+.rt-rate svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.4;
+}
+.rt-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rt-choice p {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 1080px) and (min-width: 769px) {
+  .rt-articles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .rt-heading a {
+    font-size: 14px;
+  }
+  .rt-events {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .rt-articles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 10px;
+  }
+  /* 홈에서는 옆으로 넘긴다. */
+  .rt-section > :is(.rt-events, .rt-articles) {
+    display: flex;
+    gap: 10px;
+    margin: 18px calc(-1 * var(--rt-pad)) 0;
+    padding-inline: var(--rt-pad);
+    overflow-x: auto;
+    scroll-padding-inline: var(--rt-pad);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .rt-section > .rt-events > li {
+    flex: 0 0 min(78%, 330px);
+    scroll-snap-align: start;
+  }
+  .rt-section > .rt-articles > li {
+    flex: 0 0 198px;
+    scroll-snap-align: start;
+  }
+  .rt-events a > div,
+  .rt-articles a > div {
+    border-radius: 18px;
+  }
+  .rt-events h3 {
+    margin-top: 12px;
+    font-size: 18px;
+  }
+  .rt-articles h3 {
+    margin-top: 11px;
+    font-size: 16px;
+  }
+  .rt-events p,
+  .rt-articles p {
+    font-size: 14px;
+  }
+  .rt-article {
+    padding-bottom: 64px;
+  }
+  .rt-article .rt-article-cover,
+  .rt-article-cover,
+  .rt-article[data-read] .rt-article-cover {
+    width: 100%;
+    margin-top: 0;
+    border-radius: 0;
+  }
+  .rt-article-cover img,
+  .rt-article[data-read] .rt-article-cover img {
+    max-height: 62svh;
+  }
+  .rt-article > header {
+    margin-top: 28px;
+  }
+  .rt-article[data-read] .rt-article-cover {
+    margin-top: 26px;
+  }
+  .rt-article > header p {
+    font-size: 16px;
+  }
+  .rt-body {
+    gap: 38px;
+    margin-top: 32px;
+  }
+  .rt-shop .rt-body-products > h2 {
+    font-size: 19px;
+  }
+  .rt-body-products .rt-grid {
+    gap: 26px 10px;
+    margin-top: 16px;
+  }
+  .rt-prose {
+    font-size: 16px;
+  }
+  .rt-shop .rt-prose h2 {
+    font-size: 20px;
+  }
+  .rt-ticket {
+    gap: 12px;
+    padding: 18px;
+  }
+  .rt-ticket strong {
+    font-size: 24px;
+  }
+  .rt-ticket .rt-primary.rt-primary {
+    min-width: 98px;
+    height: 46px;
+    padding: 0 16px;
+  }
+  .rt-reviews[data-cards] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 600px) and (max-width: 768px) {
+  .rt-events {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 12px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .rt-notice ul {
-    animation: none;
+  .rt-notice > * {
+    transition: none;
   }
 }

@@ -4,18 +4,18 @@ import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Pager } from "@/lib/components/ui/pager";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 import { EventCards } from "@/services/app/_components/story-cards";
+import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { useEvents } from "@/services/app/state/events";
 
 export default function Events() {
   return (
     <AppScreen>
-      <main className="rt-wrap rt-list">
-        <div className="rt-section">
-          <h1>이벤트</h1>
-        </div>
+      <main className="rt-list">
+        <h1>이벤트</h1>
         <Suspense fallback={<Skeleton className="mt-7 h-96 w-full" />}>
           <EventList />
         </Suspense>
+        <ShopFooter />
       </main>
     </AppScreen>
   );

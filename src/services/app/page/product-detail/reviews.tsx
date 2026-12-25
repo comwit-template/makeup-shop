@@ -21,23 +21,27 @@ export function Reviews({ productId }: { productId: string }) {
   };
   if (!summary.data)
     return summary.isError ? (
-      <section className="rt-wrap" aria-label="리뷰">
+      <section className="rt-wrap" id="review" aria-label="리뷰">
         <p role="alert">리뷰를 불러오지 못했어요.</p>
       </section>
     ) : null;
   const { total, average, averageLabel, photos } = summary.data;
   if (!total)
     return (
-      <section className="rt-review-empty rt-wrap" aria-label="리뷰">
+      <section
+        className="rt-review-empty rt-wrap"
+        id="review"
+        aria-label="리뷰"
+      >
         <h2>리뷰</h2>
         <p>
-          아직 리뷰가 없어요. 옷을 받은 뒤 주문 상세에서 키와 핏을 함께 남겨
-          주세요.
+          아직 리뷰가 없어요. 받은 뒤 주문 상세에서 피부 톤과 함께 어떤 색으로
+          보이는지 남겨 주세요.
         </p>
       </section>
     );
   return (
-    <section className="rt-wrap" aria-label="리뷰">
+    <section className="rt-wrap" id="review" aria-label="리뷰">
       <div className="rt-review-head">
         <h2>리뷰 {total.toLocaleString("ko-KR")}</h2>
         <Stars rating={Math.round(average)} />

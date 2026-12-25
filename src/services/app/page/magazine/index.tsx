@@ -4,18 +4,18 @@ import { AppScreen } from "@/lib/components/ui/app-screen";
 import { Pager } from "@/lib/components/ui/pager";
 import { Skeleton } from "@/lib/components/ui/skeleton";
 import { ArticleCards } from "@/services/app/_components/story-cards";
+import { ShopFooter } from "@/services/app/_components/shop-footer";
 import { useArticles } from "@/services/app/state/articles";
 
 export default function Magazine() {
   return (
     <AppScreen>
-      <main className="rt-wrap rt-list">
-        <div className="rt-section">
-          <h1>매거진</h1>
-        </div>
+      <main className="rt-list">
+        <h1>매거진</h1>
         <Suspense fallback={<Skeleton className="mt-7 h-96 w-full" />}>
           <ArticleList />
         </Suspense>
+        <ShopFooter />
       </main>
     </AppScreen>
   );

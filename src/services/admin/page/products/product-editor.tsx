@@ -274,7 +274,7 @@ export function ProductEditor(props: ProductEditorProps) {
               <AccordionTrigger className="py-3">
                 <span className="flex items-center gap-2">
                   <LayoutList className="size-4" aria-hidden="true" />
-                  상세페이지
+                  목록 사진과 상세페이지
                 </span>
               </AccordionTrigger>
               <AccordionContent>

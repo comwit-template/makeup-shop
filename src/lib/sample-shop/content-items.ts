@@ -156,7 +156,7 @@ export function sampleContent(now = Date.now()): SampleContent {
         image: sheet("velvet-tint"),
         mobileImage: null,
         couponId: "HELLO3000",
-        startsAt: null,
+        startsAt: day(-20),
         endsAt: null,
         status: "published",
         body: [
@@ -248,17 +248,14 @@ export function sampleContent(now = Date.now()): SampleContent {
         slug: "tint-and-pencil",
         title: "틴트와 립 펜슬 같이 쓰기",
         summary: "선을 먼저 그리고, 틴트는 안쪽에만.",
-        image: worn("lip-liner-03"),
+        image: photo("cover-pencil", 960, 1056),
         status: "published",
         publishedAt: day(-18),
         body: [
           text(
             "틴트만 바르면 입술선이 흐려 보이는 날이 있어요. 비슷한 색 펜슬을 먼저 쓰면 정리가 쉬워요.\n\n1. 윗입술 산과 아랫입술 가운데를 펜슬로 짧게 이어요.\n2. 안쪽으로 몇 번 그어 선을 풀어요.\n3. 틴트를 입술 안쪽에 찍고 손끝으로 펜슬이 있는 곳까지 두드려요.",
           ),
-          image(
-            steps("lip-liner"),
-            "펜슬로 입술선을 그리고 안으로 푸는 세 컷",
-          ),
+          image(steps("lip-liner"), "펜슬로 입술선을 그리고 안으로 푸는 세 컷"),
           text(
             "## 색은 이렇게 맞춰요\n\n펜슬은 틴트와 같은 계열로, 한 톤 연하거나 비슷한 것이 편해요. 마른 장미에는 로즈, 벽돌길에는 브릭을 써 보세요.",
           ),
@@ -269,7 +266,7 @@ export function sampleContent(now = Date.now()): SampleContent {
         slug: "five-minutes",
         title: "출근 전 5분",
         summary: "립밤, 브로우, 마스카라. 세 가지만 챙겨요.",
-        image: worn("lash-mascara-01"),
+        image: photo("cover-morning", 960, 1056),
         status: "published",
         publishedAt: day(-26),
         body: [
