@@ -16,9 +16,8 @@ export const shopInfo = {
   hours: "평일 10:00 – 17:00",
 } as const;
 
-/** 맨 위 띠 공지. 차례로 바뀌며 나온다. [글, 연결 주소] */
-export const shopNotices: readonly (readonly [string, string])[] = [
-  ["50,000원 이상 담으면 무료배송", "/products"],
-  ["고민되는 두 호수, 상세에서 나란히 비교해 보세요", "/products"],
-  ["메이크업 룩에서 함께 쓴 색까지 한 번에", "/looks"],
-];
+/** 리뷰에 함께 고르는 항목. 산 호수는 주문에서 저절로 붙는다. 비우면 별점과 글만 받는다. */
+export const reviewFields = [
+  { name: "피부 톤", options: ["밝은 편", "중간", "어두운 편"] },
+  { name: "마무리감", options: ["보송해요", "촉촉해요", "반짝여요"] },
+] as const;
