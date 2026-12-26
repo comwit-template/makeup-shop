@@ -126,6 +126,14 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
     await storefrontRepository.save({
       banners: home.banners.map(({ image, circle, ...banner }) => ({
         ...banner,
+        // 견본 주소의 상품 ID만 교체하고 선택한 호수는 유지한다.
+        href: banner.href.replace(
+          /^\/products\/([^/?#]+)/,
+          (path, slug: string) => {
+            const id = productIds.get(slug);
+            return id ? `/products/${id}` : path;
+          },
+        ),
         image: uploaded(image),
         ...(circle && { circle: uploaded(circle) }),
       })),

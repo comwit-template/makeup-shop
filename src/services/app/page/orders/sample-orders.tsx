@@ -16,10 +16,11 @@ export function SampleOrders() {
   const { orders } = useShop();
   return (
     <main className="rt-panel">
-      <h1>주문 내역</h1>
+      <h1>테스트 주문 내역</h1>
+      <p>이 브라우저에 저장한 최근 10건까지 표시합니다. {t.sampleOrder}</p>
       {ready && !orders.length && (
         <div className="rt-empty">
-          <p>아직 주문한 상품이 없어요.</p>
+          <p>저장한 테스트 주문이 없습니다.</p>
           <Link className="rt-primary" href="/products">
             {t.shop}
           </Link>
@@ -54,7 +55,6 @@ export function SampleOrders() {
             </ul>
           </section>
         ))}
-      {ready && orders.length > 0 && <p>{t.sampleOrder}</p>}
     </main>
   );
 }

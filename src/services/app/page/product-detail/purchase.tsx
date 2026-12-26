@@ -41,15 +41,16 @@ export function Purchase({ mobile, startOpen, ...choice }: Props) {
     <>
       <div className="shop-buy-bar">
         <SaveButton id={product.id} name={product.name} />
-        <Button
-          variant="plain"
-          size="none"
-          className="rt-outline"
-          disabled={!onSale}
-          onClick={panel.show}
-        >
-          {t.add}
-        </Button>
+        {product.detail.shades.length > 1 && (
+          <Button
+            variant="plain"
+            size="none"
+            className="rt-outline"
+            onClick={() => document.getElementById("compare")?.scrollIntoView()}
+          >
+            색 비교
+          </Button>
+        )}
         <Button
           variant="plain"
           size="none"
@@ -57,7 +58,11 @@ export function Purchase({ mobile, startOpen, ...choice }: Props) {
           disabled={!onSale}
           onClick={panel.show}
         >
-          {onSale ? t.buy : t.soldOut}
+          {!onSale
+            ? t.soldOut
+            : product.detail.shades.length
+              ? "호수 선택"
+              : "옵션 선택"}
         </Button>
       </div>
       <BottomSheet

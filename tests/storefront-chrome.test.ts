@@ -86,7 +86,8 @@ it("moves the store header with the tab group and leaves a single reveal bar on 
   expect(html.match(/data-slot="app-bar"/g)).toHaveLength(1);
   expect(html).toContain('data-behavior="reveal"');
   expect(html).toMatch(/rt-story.*<div class="shop-buy-bar">/);
-  expect(html).toContain("구매하기");
+  expect(html).not.toContain("색 비교");
+  expect(html).toContain("옵션 선택");
   expect(html).not.toContain("rt-shade-list");
 });
 

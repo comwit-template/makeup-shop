@@ -32,10 +32,11 @@ function MemberOrders() {
     }),
     actions: s.actions,
   }));
-  if (state.list.isError) return <p role="alert">주문을 불러오지 못했어요.</p>;
+  if (state.list.isError)
+    return <p role="alert">주문 내역을 불러오지 못했습니다.</p>;
   if (state.list.isLoading) return <p role="status">불러오는 중…</p>;
   const { items, page, totalPages } = state.list.data;
-  if (!items.length) return <p>아직 주문한 상품이 없어요.</p>;
+  if (!items.length) return <p>주문 내역이 없습니다.</p>;
   return (
     <>
       <div>

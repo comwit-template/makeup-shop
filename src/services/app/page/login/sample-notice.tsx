@@ -6,8 +6,11 @@ import { shopText as t } from "@/lib/ui-text";
 export function SampleNotice() {
   return (
     <main className="rt-panel rt-auth">
-      <h1>견본 상점이에요</h1>
-      <p>로그인하지 않아도 상품을 담고 주문서까지 볼 수 있어요.</p>
+      <h1>로그인 없이 둘러보기</h1>
+      <p>
+        상품을 장바구니에 담고 테스트 주문서를 작성할 수 있습니다.{" "}
+        {t.sampleOrder}
+      </p>
       <Link className="rt-primary" href="/products">
         {t.shop}
       </Link>

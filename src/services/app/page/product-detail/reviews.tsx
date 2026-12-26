@@ -34,10 +34,7 @@ export function Reviews({ productId }: { productId: string }) {
         aria-label="리뷰"
       >
         <h2>리뷰</h2>
-        <p>
-          아직 리뷰가 없어요. 받은 뒤 주문 상세에서 피부 톤과 함께 어떤 색으로
-          보이는지 남겨 주세요.
-        </p>
+        <p>아직 구매 후기가 없습니다.</p>
       </section>
     );
   return (

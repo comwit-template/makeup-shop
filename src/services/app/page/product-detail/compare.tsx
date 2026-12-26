@@ -21,6 +21,9 @@ export function Compare({
   return (
     <section className="rt-compare rt-wrap" id="compare">
       <h2>두 색을 나란히</h2>
+      <p className="mt-2 text-sm text-soft-foreground">
+        여기서 색을 바꿔도 구매할 호수는 바뀌지 않아요.
+      </p>
       <div>
         {pair.map((index, position) => {
           const item = shades[index];

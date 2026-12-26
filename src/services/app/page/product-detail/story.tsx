@@ -1,6 +1,7 @@
 "use client";
 import { Suspense } from "react";
 import type { ProductView, Shade } from "@/lib/commerce";
+import { sampleShop } from "@/lib/shop-mode";
 import { Recover } from "@/lib/components/recover";
 import { Button } from "@/lib/components/ui/button";
 import { LookArticle } from "@/services/app/_components/look-article";
@@ -62,7 +63,11 @@ export function Story({
             {legal.map(({ name, value }) => (
               <div key={name}>
                 <dt>{name}</dt>
-                <dd>{value}</dd>
+                <dd>
+                  {sampleShop && name === "소비자 상담"
+                    ? "고객센터 자주 묻는 질문 참고"
+                    : value}
+                </dd>
               </div>
             ))}
           </dl>

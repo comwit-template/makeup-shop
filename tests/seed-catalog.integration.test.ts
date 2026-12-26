@@ -166,10 +166,17 @@ it("moves every product, detail page, option, stock, banner and look into the da
     homeKept: false,
     contentAdded: contentCount,
   });
-  expect((await publicProducts()).map(shown)).toEqual(
-    sampleData.products.map(shown),
-  );
-  expect(shownHome(await find())).toEqual(shownHome(sampleData.home));
+  const products = await publicProducts();
+  expect(products.map(shown)).toEqual(sampleData.products.map(shown));
+  const expected = sampleData.home;
+  for (const banner of expected.banners) {
+    const url = new URL(banner.href, "https://shop.invalid");
+    const product = products.find(
+      (p) => "/products/" + p.slug === url.pathname,
+    )!;
+    banner.href = "/products/" + product.id + url.search;
+  }
+  expect(shownHome(await find())).toEqual(shownHome(expected));
 });
 
 it("keeps the owner's edits, stock and home when it runs again", async () => {

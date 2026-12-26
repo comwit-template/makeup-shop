@@ -65,13 +65,17 @@ export function PurchaseOptions({
       return;
     }
     onAdded?.();
-    toast.success("장바구니에 담았어요", {
-      action: { label: "보기", onClick: () => router.push("/cart") },
+    toast.success("장바구니에 담았습니다", {
+      action: { label: "장바구니 보기", onClick: () => router.push("/cart") },
     });
   }
 
   return (
     <div className="rt-options">
+      <p className="mb-3 text-sm font-medium">
+        {product.detail.shades.length ? "담을 호수" : "담을 옵션"}
+        {product.skus.length > 1 && " (여러 개 선택 가능)"}
+      </p>
       <div className="rt-shade-list" role="group" aria-label="호수 선택">
         {product.skus.map((sku) => {
           const item = shadeOf(product, sku);

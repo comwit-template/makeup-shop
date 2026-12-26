@@ -41,7 +41,7 @@ const legalOf = (amount: string, shades: string[]) =>
     ["용량", amount],
     ["색상", shades.join(", ")],
     ["사용기한 또는 개봉 후 사용기간", ON_PACK],
-    ["사용방법", "위의 바르는 순서를 봐 주세요"],
+    ["사용방법", "상세 페이지의 바르는 순서 참고"],
     ["화장품제조업자와 책임판매업자", ON_PACK],
     ["제조국", ON_PACK],
     ["전성분", ON_PACK],
@@ -106,8 +106,7 @@ const products: ProductView[] = items.map((item) => {
         items: [...item.steps],
       },
       legal: legalOf(amount, names),
-      notice:
-        "바른 모습은 AI로 만든 예시 사진이에요. 화면과 피부 톤에 따라 실제 색과 다르게 보일 수 있어요.",
+      notice: "화면 밝기와 피부 톤에 따라 사진과 실제 발색이 다를 수 있습니다.",
     },
     skus: names.map((name, i) => {
       const options = [{ name: "호수", value: name }];
@@ -141,12 +140,19 @@ const home = (): StorefrontView => {
   return {
     name: shopInfo.name,
     categories,
-    banners: banners.map(({ file, circle: [id, index], ...banner }) => ({
-      ...banner,
-      image: wide(file),
-      circle: swatch(id, index),
-      enabled: true,
-    })),
+    banners: banners.map(({ file, circle: [id, index], ...banner }) => {
+      const product = productById.get(id)!;
+      const shade = product.detail.shades[index - 1].name;
+      return {
+        ...banner,
+        text: `${product.name} · ${product.priceLabel}`,
+        action: `${shade} 보기`,
+        href: `/products/${id}?shade=${encodeURIComponent(shade)}`,
+        image: wide(file),
+        circle: swatch(id, index),
+        enabled: true,
+      };
+    }),
     sections: [
       { type: "banners" },
       { type: "categories" },

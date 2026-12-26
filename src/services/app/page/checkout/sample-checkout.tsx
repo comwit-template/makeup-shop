@@ -30,10 +30,11 @@ export function SampleCheckout() {
   if (order && !bag.items.length)
     return (
       <main className="rt-panel">
-        <h1>주문을 남겼어요</h1>
+        <h1>테스트 주문 저장 완료</h1>
+        <p>주문 내역을 이 브라우저에만 저장했습니다.</p>
         <p>{t.sampleOrder}</p>
         <Link className="rt-primary" href="/account/orders">
-          주문 내역 보기
+          테스트 주문 내역 보기
         </Link>
         <Link className="rt-outline" href="/products">
           {t.shop}
@@ -43,7 +44,7 @@ export function SampleCheckout() {
   if (!ready || !bag.items.length)
     return (
       <main className="rt-panel">
-        <h1>주문서</h1>
+        <h1>테스트 주문서</h1>
         {ready && (
           <div className="rt-empty">
             <p>{t.empty}</p>
@@ -56,7 +57,8 @@ export function SampleCheckout() {
     );
   return (
     <main className="rt-panel">
-      <h1>주문서</h1>
+      <h1>테스트 주문서</h1>
+      <p>{t.sampleOrder}</p>
       <OrderLines items={bag.items} />
       <form
         onSubmit={(event) => {
@@ -65,7 +67,8 @@ export function SampleCheckout() {
           setCouponId(null);
         }}
       >
-        <h2>배송지</h2>
+        <h2>배송지 (선택)</h2>
+        <p>입력한 배송지와 연락처는 저장하지 않습니다.</p>
         <AddressFields />
         <CouponPicker
           items={bag.items}
@@ -77,15 +80,15 @@ export function SampleCheckout() {
           discount={discount}
           total={bag.total - discount}
         />
+        <p>테스트 주문 내역은 이 브라우저에만 저장합니다.</p>
         <Button
           className="rt-primary"
           variant="plain"
           size="none"
           type="submit"
         >
-          {formatMoney(bag.total - discount)} 주문하기
+          {formatMoney(bag.total - discount)} 테스트 주문 저장
         </Button>
-        <p>{t.sampleOrder} 적은 배송지도 저장하지 않아요.</p>
       </form>
     </main>
   );

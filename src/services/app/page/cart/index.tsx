@@ -92,11 +92,15 @@ function CartItems() {
           <CartSummary {...bag} />
           {blocked ? (
             <Button className="rt-primary" variant="plain" size="none" disabled>
-              주문하기
+              주문서 보기
             </Button>
           ) : (
             <Link className="rt-primary" href={next}>
-              {next === "/login" ? "로그인하고 주문하기" : "주문하기"}
+              {next === "/login"
+                ? "로그인하고 주문서 보기"
+                : sampleShop
+                  ? "테스트 주문서 보기"
+                  : "주문서 보기"}
             </Link>
           )}
         </>

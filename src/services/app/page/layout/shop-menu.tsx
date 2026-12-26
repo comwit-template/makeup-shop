@@ -59,9 +59,11 @@ export function ShopMenu() {
             </Recover>
           </ul>
           <h2>고객센터</h2>
-          <Link href={"tel:" + shopInfo.phone} className="rt-menu-tel">
-            {shopInfo.phone}
-          </Link>
+          {!sampleShop && (
+            <Link href={"tel:" + shopInfo.phone} className="rt-menu-tel">
+              {shopInfo.phone}
+            </Link>
+          )}
           <p>{shopInfo.hours}, 주말·공휴일 휴무</p>
         </div>
       </SheetContent>

@@ -47,8 +47,8 @@ export function CouponPicker({
         <SelectContent className="rt-solid">
           <SelectItem value={NONE}>
             {usable.length
-              ? `쓸 수 있는 쿠폰 ${usable.length}장`
-              : "쓸 수 있는 쿠폰이 없어요"}
+              ? `쿠폰 선택 안 함 (사용 가능 ${usable.length}장)`
+              : "사용 가능한 쿠폰이 없습니다"}
           </SelectItem>
           {choices.data.map((coupon) => (
             <SelectItem
