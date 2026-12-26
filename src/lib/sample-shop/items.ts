@@ -271,7 +271,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "shadow-stick",
-    cover: "cut",
+    cover: "card",
     name: "쓱 섀도 스틱",
     group: "shadow",
     price: 13000,
@@ -312,7 +312,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "brush-liner",
-    cover: "cut",
+    cover: "card",
     name: "가는 붓 아이라이너",
     group: "liner",
     price: 13000,
@@ -392,7 +392,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "brow-pencil",
-    cover: "cut",
+    cover: "card",
     name: "얇은 브로우 펜슬",
     group: "liner",
     price: 9000,
@@ -433,7 +433,7 @@ export const items: readonly Item[] = [
   },
   {
     id: "lip-liner",
-    cover: "cut",
+    cover: "card",
     name: "입술 선 펜슬",
     group: "liner",
     price: 10000,

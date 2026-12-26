@@ -33,7 +33,7 @@ export default function EventDetail({ slug }: { slug: string | undefined }) {
       <picture className="rt-article-cover">
         {mobileImage && (
           <source
-            media="(max-width: 768px)"
+            media="(max-width: 600px)"
             srcSet={mobileImage.url}
             width={mobileImage.width}
             height={mobileImage.height}

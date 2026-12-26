@@ -2074,7 +2074,7 @@ html:has(.rt-shop) {
   height: auto;
   max-height: 600px;
   object-fit: cover;
-  object-position: 50% 32%;
+  object-position: 50% 20%;
 }
 .rt-article > header {
   width: min(100% - 2 * var(--rt-pad), 720px);
